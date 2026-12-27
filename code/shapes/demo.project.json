@@ -1,0 +1,18 @@
+{
+  "name": "shapes-demo",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": { "shapes": { "$path": "src" } },
+    "StarterPlayer": { "StarterPlayerScripts": { "Example": { "$path": "example.client.luau" } } },
+    "Workspace": {
+      "Floor": {
+        "$className": "Part",
+        "$properties": { "Anchored": true, "Size": [200, 4, 200], "Position": [0, -2, 0], "Color": [0.42, 0.74, 0.38], "Material": "SmoothPlastic" }
+      },
+      "Spawn": {
+        "$className": "SpawnLocation",
+        "$properties": { "Anchored": true, "Size": [10, 1, 10], "Position": [0, 0.5, 0], "Material": "SmoothPlastic" }
+      }
+    }
+  }
+}

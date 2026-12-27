@@ -1,0 +1,55 @@
+{
+ "_comment": "First live check of studio-kit. Use an EMPTY place (File > New). Creates temp instances named StudioKitSmoke* and removes them in teardown. Expected: house shots inFrame with fill 0.2-0.9; probe flags exactly the planted defects (overlap_buttons, text_truncated, low_contrast, off_edge, missing_image). Picks the only connected Studio; with several open pass --studio <id> (unsaved places have no name).",
+ "out": "out/smoke",
+ "setup": [
+  {
+   "datamodel": "Edit",
+   "code": "local m = Instance.new('Model'); m.Name = 'StudioKitSmokeHouse'\nlocal back = Instance.new('Part'); back.Name='Back'; back.Anchored=true; back.Size=Vector3.new(40,60,1); back.CFrame=CFrame.new(0,30,0); back.Color=Color3.fromRGB(30,40,90); back.Parent=m\nfor r=1,3 do for c=1,2 do local p=Instance.new('Part'); p.Anchored=true; p.Size=Vector3.new(8,10,1); p.CFrame=CFrame.new(-27+c*18, r*17-4, -1); p.Color=Color3.fromRGB(255,220,120); p.Parent=m end end\nm.Parent = workspace\nlocal sg = Instance.new('ScreenGui'); sg.Name='StudioKitSmokeGui'\nlocal function btn(name,x,y,w,h,text) local b=Instance.new('TextButton'); b.Name=name; b.Position=UDim2.fromOffset(x,y); b.Size=UDim2.fromOffset(w,h); b.Text=text; b.TextSize=24; b.Parent=sg; return b end\nbtn('Play',100,300,160,60,'PLAY'); btn('Shop',200,320,160,60,'SHOP')\nlocal t=btn('Long',400,100,80,24,'COLLECT ALL YOUR REWARDS NOW'); t.TextWrapped=false\nlocal f=btn('Faint',400,200,200,40,'score'); f.BackgroundColor3=Color3.fromRGB(255,220,60); f.TextColor3=Color3.fromRGB(255,255,210)\nlocal e=btn('Edge',-60,10,120,50,'X')\nlocal i=Instance.new('ImageLabel'); i.Name='NoImg'; i.Position=UDim2.fromOffset(700,200); i.Size=UDim2.fromOffset(60,60); i.Image=''; i.Parent=sg\nsg.Parent = game:GetService('StarterGui')\nreturn 'ok'"
+  }
+ ],
+ "teardown": [
+  {
+   "datamodel": "Edit",
+   "code": "for _, n in {workspace:FindFirstChild('StudioKitSmokeHouse'), game:GetService('StarterGui'):FindFirstChild('StudioKitSmokeGui')} do n:Destroy() end\nreturn 'clean'"
+  }
+ ],
+ "shots": [
+  {
+   "id": "smoke-front",
+   "frame": {
+    "target": "Workspace.StudioKitSmokeHouse",
+    "view": "front"
+   }
+  },
+  {
+   "id": "smoke-ortho",
+   "frame": {
+    "target": "Workspace.StudioKitSmokeHouse",
+    "view": "front",
+    "ortho": true
+   }
+  },
+  {
+   "id": "smoke-3q",
+   "frame": {
+    "target": "Workspace.StudioKitSmokeHouse",
+    "view": "threequarter"
+   }
+  },
+  {
+   "id": "smoke-top",
+   "frame": {
+    "target": "Workspace.StudioKitSmokeHouse",
+    "view": "top"
+   }
+  },
+  {
+   "id": "smoke-gui-probe",
+   "probe": {
+    "root": "StarterGui.StudioKitSmokeGui",
+    "logs": false
+   },
+   "capture": true
+  }
+ ]
+}

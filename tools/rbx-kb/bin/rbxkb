@@ -1,0 +1,1706 @@
+#!/usr/bin/env python3
+"""rbxkb - local Roblox knowledge base: one shell command, one short cited excerpt.
+
+Single file, standard library only (sqlite3 + FTS5). Python >= 3.8.
+
+  rbxkb index [--full]                      build / refresh the database (incremental)
+  rbxkb search "<query>" [-n 5] [--source docs|api|wiki|gui|notes] [--json]
+  rbxkb show <path-or-id> [--section "<heading>"] [--max-lines N]
+  rbxkb api <ClassName> [member] [--inherited]
+  rbxkb stats
+  rbxkb catalogue                           regenerate catalogue/gui-parts.md from the API YAML
+
+Default output is capped at ~400 words; every capped output says how to get more.
+YAML: a minimal reader for the subset used by Roblox/creator-docs (no PyYAML needed).
+It is checked against PyYAML on every API file by scripts/check_yaml_parity.py.
+"""
+from __future__ import annotations
+
+import argparse
+import difflib
+import hashlib
+import json
+import os
+import re
+import sqlite3
+import sys
+import time
+
+REPO = os.path.dirname(os.path.dirname(os.path.realpath(__file__)))
+WORKSPACE = os.path.dirname(REPO)
+SCHEMA_VERSION = "3"
+DEFAULT_MAX_WORDS = 400
+SNIPPET_WORDS = 55
+HOME = os.path.expanduser("~")
+DOCS_BASE = "https://create.roblox.com/docs/"
+
+# --------------------------------------------------------------------------------------
+# Configuration: sources
+# --------------------------------------------------------------------------------------
+CD = "sources/creator-docs/content/en-us"
+DEFAULT_SOURCES = [
+    # id, root, glob/walk options. Relative roots resolve against the repo.
+    {"id": "docs", "kind": "md", "root": CD, "label": "creator-docs",
+     "exclude": ["reference/engine", "reference/cloud"]},
+    {"id": "api", "kind": "api", "root": CD + "/reference/engine", "label": "creator-docs-api"},
+    # the guides of this kit (two folders up); add your own folders of Markdown the same way
+    {"id": "wiki", "kind": "md", "root": "../..", "label": "guides",
+     "exclude": ["tools/rbx-kb", "code/.cache", "code/build"]},
+    {"id": "gui", "kind": "md", "root": "catalogue", "label": "gui-catalogue"},
+    {"id": "notes", "kind": "md", "root": "notes", "label": "notes"},
+]
+SKIP_DIRS = {".git", "node_modules", "__pycache__", ".venv", ".rbxkb"}
+
+
+def load_config(path=None):
+    path = path or os.environ.get("RBXKB_CONFIG")
+    cfg = {"sources": DEFAULT_SOURCES, "db": os.path.join(REPO, ".rbxkb", "index.db"),
+           "manifest": os.path.join(REPO, "sources", "creator-docs.manifest.json"),
+           "catalogue_out": os.path.join(REPO, "catalogue", "gui-parts.md")}
+    if path:
+        with open(path, encoding="utf-8") as f:
+            cfg.update(json.load(f))
+    srcs = []
+    for s in cfg["sources"]:
+        s = dict(s)
+        if not os.path.isabs(s["root"]):
+            s["root"] = os.path.join(REPO, s["root"])
+        srcs.append(s)
+    cfg["sources"] = srcs
+    return cfg
+
+
+def api_root(cfg):
+    for s in cfg["sources"]:
+        if s["kind"] == "api":
+            return s["root"]
+    return None
+
+
+# --------------------------------------------------------------------------------------
+# Minimal YAML reader (subset used by creator-docs reference files)
+# --------------------------------------------------------------------------------------
+class YamlError(Exception):
+    pass
+
+
+_KEY_RE = re.compile(
+    r"""^(?P<k>"[^"]*"|'[^']*'|[^\s:'"\[\]{}#&*!|>%@`,-][^:]*?)\s*:(?:[ ]+(?P<v>.*))?$""")
+_BLOCK_RE = re.compile(r"^([|>])([+-]?)(\d?)\s*(#.*)?$")
+_INT_RE = re.compile(r"^[-+]?\d+$")
+_FLOAT_RE = re.compile(r"^[-+]?(\d+\.\d*|\.\d+|\d+)([eE][-+]?\d+)?$")
+
+
+def _indent(line):
+    return len(line) - len(line.lstrip(" "))
+
+
+class _Parser:
+    def __init__(self, text):
+        self.L = text.replace("\r\n", "\n").split("\n")
+        self.i = 0
+        self.n = len(self.L)
+
+    def err(self, msg, at=None):
+        raise YamlError("line %d: %s" % ((self.i if at is None else at) + 1, msg))
+
+    def skip(self):
+        while self.i < self.n:
+            s = self.L[self.i].strip()
+            if s == "" or s.startswith("#"):
+                self.i += 1
+            else:
+                break
+
+    def parse_root(self):
+        self.skip()
+        if self.i < self.n and self.L[self.i].strip() == "---":
+            self.i += 1
+        v = self.parse_node(0)
+        self.skip()
+        if self.i < self.n:
+            self.err("unexpected content (bad indentation or unsupported syntax)")
+        return v
+
+    def parse_node(self, min_indent):
+        self.skip()
+        if self.i >= self.n:
+            return None
+        line = self.L[self.i]
+        ind = _indent(line)
+        if ind < min_indent:
+            return None
+        if line[ind:ind + 1] == "\t":
+            self.err("tab used for indentation")
+        s = line[ind:]
+        if s.startswith("- ") or s == "-":
+            return self.parse_seq(ind)
+        if _KEY_RE.match(s):
+            return self.parse_map(ind)
+        self.err("expected a mapping or sequence")
+
+    def parse_map(self, ind):
+        out = {}
+        while True:
+            self.skip()
+            if self.i >= self.n:
+                break
+            line = self.L[self.i]
+            cur = _indent(line)
+            if cur < ind:
+                break
+            if cur > ind:
+                self.err("unexpected indentation")
+            s = line[ind:]
+            if s.startswith("- ") or s == "-":
+                break
+            m = _KEY_RE.match(s)
+            if not m:
+                self.err("expected 'key: value', got %r" % s[:40])
+            key = m.group("k")
+            if key[:1] in "'\"":
+                key = key[1:-1]
+            if key in out:
+                self.err("duplicate key %r" % key)
+            rest = (m.group("v") or "").strip()
+            at = self.i
+            self.i += 1
+            out[key] = self.parse_value(rest, ind, at)
+        return out
+
+    def parse_value(self, rest, ind, at):
+        if rest.startswith("#"):
+            rest = ""
+        bm = _BLOCK_RE.match(rest)
+        if bm:
+            return self.block_scalar(bm, ind)
+        if rest == "":
+            self.skip()
+            if self.i < self.n:
+                ni = _indent(self.L[self.i])
+                s2 = self.L[self.i][ni:]
+                if ni > ind:
+                    return self.parse_node(ni)
+                if ni == ind and (s2.startswith("- ") or s2 == "-"):
+                    return self.parse_seq(ind)
+            return None
+        val = self.inline(rest, at)
+        # plain multi-line continuation (deeper-indented lines following a plain scalar)
+        if isinstance(val, str) and rest[:1] not in "'\"":
+            parts = [val]
+            while self.i < self.n:
+                ln = self.L[self.i]
+                if ln.strip() == "":
+                    break
+                if _indent(ln) > ind:
+                    parts.append(ln.strip())
+                    self.i += 1
+                else:
+                    break
+            val = " ".join(parts)
+        else:
+            if self.i < self.n and self.L[self.i].strip() and _indent(self.L[self.i]) > ind \
+                    and not self.L[self.i].lstrip().startswith("#"):
+                self.err("unsupported multi-line value")
+        return val
+
+    def parse_seq(self, ind):
+        items = []
+        while True:
+            self.skip()
+            if self.i >= self.n:
+                break
+            line = self.L[self.i]
+            cur = _indent(line)
+            if cur < ind:
+                break
+            if cur > ind:
+                self.err("unexpected indentation in sequence")
+            s = line[ind:]
+            if not (s.startswith("- ") or s == "-"):
+                break
+            body = s[1:]
+            extra = len(body) - len(body.lstrip(" "))
+            body = body.lstrip(" ")
+            at = self.i
+            if body == "" or body.startswith("#"):
+                self.i += 1
+                self.skip()
+                if self.i < self.n and _indent(self.L[self.i]) > ind:
+                    items.append(self.parse_node(ind + 1))
+                else:
+                    items.append(None)
+            elif _BLOCK_RE.match(body):
+                self.i += 1
+                items.append(self.block_scalar(_BLOCK_RE.match(body), ind))
+            elif _KEY_RE.match(body) and body[:1] not in "'\"[{":
+                col = ind + 1 + extra
+                self.L[self.i] = " " * col + body
+                items.append(self.parse_map(col))
+            else:
+                self.i += 1
+                items.append(self.inline(body, at))
+        return items
+
+    def inline(self, s, at):
+        s = s.strip()
+        if s[:1] == "'":
+            out, i = [], 1
+            while i < len(s):
+                c = s[i]
+                if c == "'":
+                    if s[i + 1:i + 2] == "'":
+                        out.append("'")
+                        i += 2
+                        continue
+                    tail = s[i + 1:].strip()
+                    if tail and not tail.startswith("#"):
+                        self.err("junk after quoted scalar", at)
+                    return "".join(out)
+                out.append(c)
+                i += 1
+            self.err("unterminated single-quoted scalar", at)
+        if s[:1] == '"':
+            esc = {"n": "\n", "t": "\t", '"': '"', "\\": "\\", "/": "/", "r": "\r", "0": "\0"}
+            out, i = [], 1
+            while i < len(s):
+                c = s[i]
+                if c == "\\":
+                    nx = s[i + 1:i + 2]
+                    if nx == "u":
+                        try:
+                            out.append(chr(int(s[i + 2:i + 6], 16)))
+                        except ValueError:
+                            self.err("bad \\u escape", at)
+                        i += 6
+                        continue
+                    if nx not in esc:
+                        self.err("unsupported escape \\%s" % nx, at)
+                    out.append(esc[nx])
+                    i += 2
+                    continue
+                if c == '"':
+                    tail = s[i + 1:].strip()
+                    if tail and not tail.startswith("#"):
+                        self.err("junk after quoted scalar", at)
+                    return "".join(out)
+                out.append(c)
+                i += 1
+            self.err("unterminated double-quoted scalar", at)
+        if s == "[]":
+            return []
+        if s == "{}":
+            return {}
+        if s[:1] in "[{":
+            self.err("flow collections are not supported", at)
+        if s[:1] in "&*!%@`":
+            self.err("unsupported YAML indicator %r" % s[:1], at)
+        h = s.find(" #")
+        if h >= 0:
+            s = s[:h].rstrip()
+        if s in ("null", "~", "Null", "NULL", ""):
+            return None
+        if s in ("true", "True", "TRUE"):
+            return True
+        if s in ("false", "False", "FALSE"):
+            return False
+        if _INT_RE.match(s):
+            return int(s)
+        if _FLOAT_RE.match(s):
+            return float(s)
+        return s
+
+    def block_scalar(self, bm, ind):
+        style, chomp, explicit = bm.group(1), bm.group(2), bm.group(3)
+        raw = []
+        j = self.i
+        while j < self.n:
+            ln = self.L[j]
+            if ln.strip() == "" or _indent(ln) > ind:
+                raw.append(ln)
+                j += 1
+            else:
+                break
+        # trailing blank lines belong to chomping, not to the next node
+        end = len(raw)
+        while end > 0 and raw[end - 1].strip() == "":
+            end -= 1
+        trailing = len(raw) - end
+        body = raw[:end]
+        self.i = j
+        if not body:
+            return "\n" * trailing if chomp == "+" else ""
+        if explicit:
+            bi = ind + int(explicit)
+        else:
+            bi = min(_indent(x) for x in body if x.strip() != "")
+        lines = [x[bi:] if len(x) >= bi else "" for x in body]
+        if style == "|":
+            text = "\n".join(lines)
+        else:
+            text = _fold(lines)
+        if chomp == "-":
+            return text
+        if chomp == "+":
+            return text + "\n" * (1 + trailing)
+        return text + "\n"
+
+
+def _fold(lines):
+    out, prev_blank_run = [], 0
+    cur = None
+    for ln in lines:
+        if ln == "":
+            prev_blank_run += 1
+            continue
+        if cur is None:
+            cur = ln
+        elif prev_blank_run:
+            out.append(cur)
+            out.extend([""] * (prev_blank_run - 1))
+            cur = ln
+        elif ln[:1] in " \t" or cur[:1] in " \t":
+            out.append(cur)
+            cur = ln
+        else:
+            cur += " " + ln
+        prev_blank_run = 0
+    if cur is not None:
+        out.append(cur)
+    return "\n".join(out)
+
+
+def load_yaml(text):
+    """Parse the YAML subset used by creator-docs. Raises YamlError on anything else."""
+    return _Parser(text).parse_root()
+
+
+# --------------------------------------------------------------------------------------
+# Text cleaning helpers
+# --------------------------------------------------------------------------------------
+_REF_RE = re.compile(
+    r"`(?:Class|Enum|Datatype|Global|Library)\.([A-Za-z0-9_.:]+)(?:\|[^`]*)?`")
+_REF_BARE_RE = re.compile(r"\b(?:Class|Enum|Datatype|Global|Library)\.([A-Z][A-Za-z0-9_.:]*)(?:\|[A-Za-z0-9_]+)?")
+_IMG_RE = re.compile(r"!\[[^\]]*\]\([^)]*\)")
+_LINK_RE = re.compile(r"\[([^\]]*)\]\([^)]*\)")
+_TAG_RE = re.compile(r"</?[A-Za-z][^<>]*>", re.S)
+_CAMEL_RE = re.compile(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])")
+_WS_RE = re.compile(r"\s+")
+_HTML_ENT = {"&nbsp;": " ", "&middot;": "-", "&amp;": "&", "&lt;": "<", "&gt;": ">", "&quot;": '"'}
+
+
+def camel_split(s):
+    return _CAMEL_RE.sub(" ", s.replace(".", " ").replace(":", " ").replace("_", " "))
+
+
+def clean_inline(s):
+    """Plain-text version of a markdown / YAML description fragment."""
+    s = _REF_RE.sub(lambda m: m.group(1), s)
+    s = _REF_BARE_RE.sub(lambda m: m.group(1), s)
+    s = _IMG_RE.sub(" ", s)
+    s = _LINK_RE.sub(lambda m: m.group(1), s)
+    parts = re.split(r"(`[^`\n]*`)", s)
+    for k in range(0, len(parts), 2):
+        parts[k] = _TAG_RE.sub(" ", parts[k])
+    s = "".join(parts)
+    for a, b in _HTML_ENT.items():
+        s = s.replace(a, b)
+    s = s.replace("**", "").replace("`", "")
+    return _WS_RE.sub(" ", s).strip()
+
+
+def clean_block(text):
+    """Clean markdown/YAML prose that may contain fenced code. Fences are kept verbatim
+    (identifiers in code samples are searchable) but flattened to one line."""
+    out, buf, fence = [], [], False
+    for ln in text.split("\n"):
+        if ln.lstrip().startswith(("```", "~~~")):
+            if not fence:
+                out.append(clean_inline("\n".join(buf)))
+                buf = []
+            fence = not fence
+            continue
+        if fence:
+            out.append(ln.strip())
+        else:
+            buf.append(ln)
+    out.append(clean_inline("\n".join(buf)))
+    return _WS_RE.sub(" ", " ".join(x for x in out if x)).strip()
+
+
+def first_sentence(s, max_words=30):
+    s = clean_inline(s)
+    m = re.search(r"(?<=[a-z0-9\)])[.!?](\s|$)", s)
+    if m:
+        s = s[:m.start() + 1]
+    w = s.split()
+    return " ".join(w[:max_words]) + (" ..." if len(w) > max_words else "")
+
+
+def clip_words(s, n):
+    w = s.split()
+    return s if len(w) <= n else " ".join(w[:n]) + " ..."
+
+
+def slugify(h):
+    h = clean_inline(h).lower()
+    h = re.sub(r"[^\w\- ]", "", h)
+    return re.sub(r"\s", "-", h.strip())
+
+
+# --------------------------------------------------------------------------------------
+# Markdown chunking
+# --------------------------------------------------------------------------------------
+_HEAD_RE = re.compile(r"^(#{1,6})\s+(.*?)\s*#*\s*$")
+
+
+def split_front_matter(lines):
+    meta, start = {}, 0
+    if lines and lines[0].strip() == "---":
+        for k in range(1, min(len(lines), 60)):
+            if lines[k].strip() == "---":
+                for ln in lines[1:k]:
+                    m = re.match(r"^(title|description):\s*(.+?)\s*$", ln)
+                    if m:
+                        meta[m.group(1)] = m.group(2).strip("'\"")
+                start = k + 1
+                break
+    return meta, start
+
+
+def parse_headings(lines, start=0):
+    """Return list of (line_index, level, text) for headings outside code fences."""
+    heads, fence = [], False
+    for k in range(start, len(lines)):
+        ln = lines[k]
+        if ln.lstrip().startswith(("```", "~~~")):
+            fence = not fence
+            continue
+        if fence:
+            continue
+        m = _HEAD_RE.match(ln)
+        if m:
+            heads.append((k, len(m.group(1)), clean_inline(m.group(2))))
+    return heads
+
+
+def md_chunks(text, fallback_title, max_words=220):
+    """Split markdown into heading sections. Returns (title, chunks).
+    chunk = dict(heading, anchor, level, start, end, text) with 0-based line numbers."""
+    lines = text.split("\n")
+    meta, start = split_front_matter(lines)
+    heads = parse_headings(lines, start)
+    title = meta.get("title")
+    if not title:
+        h1 = [h for h in heads if h[1] == 1]
+        title = h1[0][2] if h1 else fallback_title
+    title = clean_inline(title)
+    bounds = []  # (first_line, heading_index or None)
+    first_head = heads[0][0] if heads else len(lines)
+    if first_head > start:
+        bounds.append((start, None))
+    for hi, h in enumerate(heads):
+        bounds.append((h[0], hi))
+    chunks, stack = [], []
+    for bi, (bline, hi) in enumerate(bounds):
+        end = bounds[bi + 1][0] if bi + 1 < len(bounds) else len(lines)
+        if hi is not None:
+            _, level, htext = heads[hi]
+            while stack and stack[-1][0] >= level:
+                stack.pop()
+            stack.append((level, htext))
+            body_lines = lines[bline + 1:end]
+        else:
+            level, htext = 0, ""
+            body_lines = lines[bline:end]
+        names = [t for (_, t) in stack]
+        if names and names[0].lower() == title.lower():
+            names = names[1:]
+        heading = " > ".join(names) if hi is not None else ""
+        anchor = slugify(htext) if hi is not None else ""
+        body = clean_block("\n".join(body_lines))
+        if not body:
+            continue
+        pieces = _split_long(body_lines, max_words) if len(body.split()) > max_words + 40 else None
+        if pieces is None:
+            chunks.append(dict(heading=heading, anchor=anchor, level=level, start=bline,
+                               end=end, text=body))
+        else:
+            ln0 = bline + (1 if hi is not None else 0)
+            for pi, (a, b) in enumerate(pieces):
+                t = clean_block("\n".join(body_lines[a:b]))
+                if t:
+                    chunks.append(dict(heading=heading, anchor=anchor, level=level,
+                                       start=bline if pi == 0 else ln0 + a, end=ln0 + b, text=t))
+    return title, chunks
+
+
+def _split_long(body_lines, max_words):
+    """Split a long section at blank lines (outside fences) into ~max_words pieces.
+    Returns list of (a, b) line ranges relative to body_lines."""
+    cuts, fence, count, last = [], False, 0, 0
+    for k, ln in enumerate(body_lines):
+        if ln.lstrip().startswith(("```", "~~~")):
+            fence = not fence
+        count += len(ln.split())
+        at_break = (ln.strip() == "" and not fence) or count > max_words * 2
+        if count >= max_words and at_break:
+            cuts.append((last, k + 1))
+            last, count = k + 1, 0
+    if last < len(body_lines):
+        cuts.append((last, len(body_lines)))
+    return cuts if len(cuts) > 1 else None
+
+
+# --------------------------------------------------------------------------------------
+# API YAML -> chunks and compact rendering
+# --------------------------------------------------------------------------------------
+API_MEMBER_SECTIONS = [("properties", "property"), ("methods", "method"), ("events", "event"),
+                       ("callbacks", "callback"), ("constructors", "constructor"),
+                       ("functions", "function"), ("constants", "constant"),
+                       ("math_operations", "operation")]
+
+
+def is_deprecated(obj):
+    tags = obj.get("tags") or []
+    return ("Deprecated" in tags) or bool((obj.get("deprecation_message") or "").strip())
+
+
+def member_flags(m):
+    fl = []
+    if is_deprecated(m):
+        fl.append("deprecated")
+    for t in (m.get("tags") or []):
+        if t != "Deprecated":
+            fl.append(str(t))
+    sec = m.get("security")
+    if isinstance(sec, dict):
+        r, w = sec.get("read"), sec.get("write")
+        if r not in (None, "None") or w not in (None, "None"):
+            fl.append("security r=%s w=%s" % (r, w))
+    elif sec not in (None, "None", ""):
+        fl.append("security %s" % sec)
+    ts = m.get("thread_safety")
+    if ts and ts != "ReadSafe":
+        fl.append("thread:%s" % ts)
+    return fl
+
+
+def param_sig(m):
+    ps = []
+    for p in (m.get("parameters") or []):
+        s = "%s: %s" % (p.get("name"), p.get("type"))
+        if p.get("default") not in (None, ""):
+            s += " = %s" % p.get("default")
+        ps.append(s)
+    ret = m.get("returns")
+    rs = ""
+    if isinstance(ret, list) and ret:
+        rs = " -> " + ", ".join(str(r.get("type")) for r in ret if isinstance(r, dict))
+    return "(" + ", ".join(ps) + ")" + rs
+
+
+def api_doc_url(kind, name, member=None):
+    folder = {"class": "classes", "enum": "enums", "datatype": "datatypes",
+              "library": "libraries", "global": "globals"}.get(kind, "classes")
+    u = DOCS_BASE + "reference/engine/%s/%s" % (folder, name)
+    if member:
+        u += "#" + member.split(":")[-1].split(".")[-1]
+    return u
+
+
+def api_chunks(doc):
+    """doc: parsed YAML dict -> (title, list of chunk dicts)."""
+    if not isinstance(doc, dict) or "name" not in doc or "type" not in doc:
+        raise YamlError("not a Roblox API reference file (missing name/type)")
+    kind = str(doc["type"])
+    name = str(doc["name"])
+    chunks = []
+    summ = clean_block(doc.get("summary") or "")
+    desc = clean_block(doc.get("description") or "")
+    extra = ""
+    if kind == "class":
+        inh = doc.get("inherits") or []
+        extra = ("Inherits %s." % ", ".join(inh)) if inh else ""
+    elif kind == "enum":
+        extra = "Items: " + ", ".join(str(i.get("name")) for i in (doc.get("items") or []))
+    flags = []
+    if is_deprecated(doc):
+        flags.append("deprecated")
+    flags += [str(t) for t in (doc.get("tags") or []) if t != "Deprecated"]
+    chunks.append(dict(kind=kind, title=name, heading=kind, anchor="", level=0, start=0, end=0,
+                       flags=" ".join(flags),
+                       text=" ".join(x for x in [summ, clip_words(desc, 220), extra] if x)))
+    for key, mkind in API_MEMBER_SECTIONS:
+        for m in (doc.get(key) or []):
+            if not isinstance(m, dict) or "name" not in m:
+                continue
+            mname = str(m["name"])
+            sig = ""
+            if mkind in ("method", "function", "callback", "constructor", "event"):
+                sig = mname + param_sig(m)
+            elif m.get("type"):
+                sig = "%s: %s" % (mname, m.get("type"))
+            msum = clean_block(m.get("summary") or "")
+            mdesc = clean_block(m.get("description") or "")
+            if mdesc == msum:
+                mdesc = ""
+            body = " ".join(x for x in [msum, clip_words(mdesc, 180), sig] if x)
+            chunks.append(dict(kind=mkind, title=mname, heading="%s of %s" % (mkind, name),
+                               anchor=mname, level=1, start=0, end=0,
+                               flags=" ".join(member_flags(m)), text=body))
+    return name, chunks
+
+
+# ---- compact `api` rendering ----------------------------------------------------------
+def find_api_file(root, name):
+    """Return (path, canonical_name) for a class/enum/datatype/library/global, case-insens."""
+    if not root:
+        return None, None
+    names = {}
+    for sub in ("classes", "enums", "datatypes", "libraries", "globals"):
+        d = os.path.join(root, sub)
+        if os.path.isdir(d):
+            for fn in os.listdir(d):
+                if fn.endswith(".yaml"):
+                    names.setdefault(fn[:-5].lower(), os.path.join(d, fn))
+    p = names.get(name.lower())
+    if p:
+        return p, os.path.basename(p)[:-5]
+    close = difflib.get_close_matches(name.lower(), list(names), n=5, cutoff=0.6)
+    return None, [os.path.basename(names[c])[:-5] for c in close]
+
+
+def read_yaml_file(path):
+    with open(path, encoding="utf-8") as f:
+        return load_yaml(f.read())
+
+
+def member_lists(doc):
+    for key, mkind in API_MEMBER_SECTIONS:
+        for m in (doc.get(key) or []):
+            if isinstance(m, dict) and "name" in m:
+                yield mkind, m
+    for it in (doc.get("items") or []):
+        if isinstance(it, dict) and "name" in it:
+            yield "item", it
+
+
+def short_name(full):
+    return re.split(r"[.:]", str(full))[-1]
+
+
+def class_chain(root, doc):
+    """Ancestor names, nearest first (follows first parent)."""
+    chain, cur = [], doc
+    seen = set()
+    while cur and cur.get("inherits"):
+        parent = cur["inherits"][0]
+        if parent in seen:
+            break
+        seen.add(parent)
+        chain.append(parent)
+        p, _ = find_api_file(root, parent)
+        cur = read_yaml_file(p) if p else None
+    return chain
+
+
+def member_line(mkind, m, maxw):
+    nm = short_name(m["name"])
+    if mkind in ("method", "function", "callback", "constructor", "event"):
+        head = nm + param_sig(m)
+    elif mkind == "item":
+        head = "%s = %s" % (nm, m.get("value"))
+    else:
+        head = nm + (": %s" % m.get("type") if m.get("type") else "")
+    fl = []
+    if is_deprecated(m):
+        fl.append("DEPRECATED")
+    sec = m.get("security")
+    if isinstance(sec, dict) and (sec.get("read") not in (None, "None") or sec.get("write") not in (None, "None")):
+        fl.append("sec r=%s w=%s" % (sec.get("read"), sec.get("write")))
+    elif isinstance(sec, str) and sec not in ("None", ""):
+        fl.append("sec " + sec)
+    ts = m.get("thread_safety")
+    if ts and ts != "ReadSafe":
+        fl.append(ts)
+    for t in (m.get("tags") or []):
+        if t != "Deprecated" and t in ("ReadOnly", "Yields", "NotReplicated", "NotScriptable", "CanYield"):
+            fl.append(t)
+    s = first_sentence(m.get("summary") or "", maxw) if maxw else ""
+    return "  %s%s%s" % (head, "  [%s]" % ", ".join(fl) if fl else "", (" - " + s) if s else "")
+
+
+def render_api_overview(root, name, doc, inherited=False, max_words=DEFAULT_MAX_WORDS, full=False):
+    kind = doc.get("type")
+    head = ["%s  (%s%s)  %s" % (name, kind,
+            (", inherits " + " > ".join(class_chain(root, doc))) if kind == "class" and doc.get("inherits") else "",
+            api_doc_url(kind, name))]
+    if is_deprecated(doc):
+        head.append("DEPRECATED: " + (doc.get("deprecation_message") or "").strip())
+    if doc.get("tags"):
+        head.append("Tags: " + ", ".join(map(str, doc["tags"])))
+    head.append(first_sentence(doc.get("summary") or "", 60))
+    dtext = clean_block(doc.get("description") or "")
+    if dtext and dtext != clean_block(doc.get("summary") or ""):
+        head.append(clip_words(dtext, 90 if not full else 400) + "  [rbxkb api %s --full for all]" % name
+                    if len(dtext.split()) > 90 and not full else clip_words(dtext, 400))
+    groups = {}
+    for mk, m in member_lists(doc):
+        groups.setdefault(mk, []).append(m)
+
+    def build(summary_words):
+        out = list(head)
+        for mk, ms in groups.items():
+            out.append("%s (%d):" % (mk + ("es" if mk.endswith("s") else "s" if mk != "property" else "ies"
+                                           if False else "s"), len(ms)) if mk != "property"
+                       else "properties (%d):" % len(ms))
+            if summary_words == -1:
+                out.append("  " + ", ".join(short_name(m["name"]) + ("*" if is_deprecated(m) else "") for m in ms))
+            else:
+                for m in ms:
+                    out.append(member_line(mk, m, summary_words))
+        return out
+
+    chosen = None
+    for sw in (14, 7, 0, -1):
+        out = build(sw)
+        if full or sum(len(x.split()) for x in out) <= max_words - 25:
+            chosen = out
+            break
+    if chosen is None:
+        chosen = build(-1)
+    if chosen is not None and chosen == build(-1) and not full and any(
+            True for _ in groups) and sum(len(x.split()) for x in chosen) > max_words:
+        pass
+    foot = ["More: rbxkb api %s <member>  (full description of one member)" % name]
+    if kind == "class" and doc.get("inherits") and not inherited:
+        foot.append("Inherited members: rbxkb api %s --inherited" % name)
+    note = "(* = deprecated)" if any(is_deprecated(m) for ms in groups.values() for m in ms) else ""
+    out = chosen + ([note] if note else []) + foot
+    if inherited and kind == "class":
+        for anc in class_chain(root, doc):
+            p, _ = find_api_file(root, anc)
+            if not p:
+                continue
+            adoc = read_yaml_file(p)
+            for mk, m in member_lists(adoc):
+                pass
+            names = {}
+            for mk, m in member_lists(adoc):
+                names.setdefault(mk, []).append(short_name(m["name"]) + (":" + str(m.get("type")) if m.get("type") else "")
+                                               + ("*" if is_deprecated(m) else ""))
+            out.append("From %s:" % anc)
+            for mk, ns in names.items():
+                out.append("  %s: %s" % (mk, ", ".join(ns)))
+    return out
+
+
+def render_member(root, name, doc, member, max_desc_words=170):
+    """Detailed entry for one member (searches ancestors for classes)."""
+    def find_in(d, owner):
+        want = member.lower()
+        for mk, m in member_lists(d):
+            if short_name(m["name"]).lower() == want or str(m["name"]).lower() == want:
+                return mk, m, owner
+        return None
+    hit = find_in(doc, name)
+    if not hit and doc.get("type") == "class":
+        for anc in class_chain(root, doc):
+            p, _ = find_api_file(root, anc)
+            if p:
+                hit = find_in(read_yaml_file(p), anc)
+                if hit:
+                    break
+    if not hit:
+        allnames = [short_name(m["name"]) for _, m in member_lists(doc)]
+        close = difflib.get_close_matches(member, allnames, n=5, cutoff=0.5)
+        return ["No member %r on %s%s." % (member, name, (" Did you mean: " + ", ".join(close)) if close else
+                                              ". List members with: rbxkb api %s" % name)]
+    mk, m, owner = hit
+    kind = doc.get("type")
+    out = ["%s.%s  (%s%s)  %s" % (owner, short_name(m["name"]), mk,
+                                  ", inherited by %s" % name if owner != name else "",
+                                  api_doc_url(kind if owner == name else "class", owner, m["name"]))]
+    if mk in ("method", "function", "callback", "constructor", "event"):
+        out.append(short_name(m["name"]) + param_sig(m))
+    elif m.get("type"):
+        out.append("Type: %s" % m.get("type") + ("   Default: %s" % m.get("default") if m.get("default") not in (None, "") else ""))
+    if mk == "item":
+        out.append("Value: %s" % m.get("value"))
+    out.append(first_sentence(m.get("summary") or "", 60))
+    d = clean_block(m.get("description") or "")
+    if d and d != clean_block(m.get("summary") or ""):
+        out.append(clip_words(d, max_desc_words))
+    for p in (m.get("parameters") or []):
+        if isinstance(p, dict) and p.get("summary"):
+            out.append("  param %s: %s" % (p.get("name"), first_sentence(p["summary"], 20)))
+    fl = member_flags(m)
+    if is_deprecated(m):
+        out.append("DEPRECATED: " + (m.get("deprecation_message") or "").strip())
+    meta = []
+    for k in ("category",):
+        if m.get(k):
+            meta.append("%s=%s" % (k, m[k]))
+    if fl:
+        meta.append("flags: " + ", ".join(fl))
+    caps = m.get("capabilities")
+    if caps:
+        meta.append("capabilities: " + ", ".join(map(str, caps)))
+    if meta:
+        out.append("; ".join(meta))
+    return out
+
+
+# --------------------------------------------------------------------------------------
+# GUI parts catalogue (generated from the API YAML)
+# --------------------------------------------------------------------------------------
+# Selection is by inheritance plus these explicit names; the prose is all taken from the YAML.
+CAT_ROOT_BASES = ["GuiObject", "UIComponent"]
+CAT_EXTRA_CLASSES = [
+    "GuiBase", "GuiBase2d", "LayerCollector", "ScreenGui", "SurfaceGui", "BillboardGui",
+    "Path2D", "StyleSheet", "StyleRule", "StyleLink", "StyleDerive", "StyleBase",
+    "TweenService", "UserInputService", "ContextActionService", "GuiService", "InputObject",
+    "TextService", "ProximityPrompt", "ProximityPromptService", "HapticService",
+    "GamepadService", "Tween", "TweenBase",
+]
+CAT_ENUMS = ["ScaleType", "SizeConstraint", "AutomaticSize", "FillDirection", "HorizontalAlignment",
+             "VerticalAlignment", "SortOrder", "UIFlexAlignment", "UIFlexMode", "ItemLineAlignment",
+             "ZIndexBehavior", "ScreenInsets", "SafeAreaCompatibility", "StrokeSizingMode",
+             "ApplyStrokeMode", "BorderMode", "ResamplerMode", "TextXAlignment", "TextYAlignment",
+             "TextTruncate", "EasingStyle", "EasingDirection", "UserInputType", "KeyCode",
+             "UserInputState", "DominantAxis", "AspectType", "ScrollingDirection",
+             "ElasticBehavior", "ScrollBarInset", "UIDragDetectorDragStyle", "UIDragDetectorDragRelativity"]
+CAT_DATATYPES = ["UDim", "UDim2", "Rect"]
+# Properties to list first, per class (names only; text comes from the YAML). Names missing
+# from the YAML are reported by the generator as warnings.
+CAT_KEY_PROPS = {
+    "GuiObject": ["Size", "Position", "AnchorPoint", "AutomaticSize", "SizeConstraint", "ZIndex",
+                  "LayoutOrder", "ClipsDescendants", "Active", "Selectable", "Visible",
+                  "BackgroundTransparency", "BackgroundColor3", "Rotation"],
+    "ScreenGui": ["ScreenInsets", "SafeAreaCompatibility", "DisplayOrder", "ResetOnSpawn",
+                  "ZIndexBehavior", "IgnoreGuiInset", "ClipToDeviceSafeArea", "AutoLocalize"],
+    "ImageLabel": ["Image", "ScaleType", "SliceCenter", "SliceScale", "ResampleMode", "TileSize",
+                   "ImageRectOffset", "ImageRectSize", "ImageColor3", "ImageTransparency"],
+    "ImageButton": ["Image", "ScaleType", "SliceCenter", "SliceScale", "HoverImage", "PressedImage",
+                    "AutoButtonColor"],
+    "TextLabel": ["Text", "RichText", "TextScaled", "TextWrapped", "TextSize", "FontFace",
+                  "TextTruncate", "TextXAlignment", "LineHeight", "TextStrokeTransparency"],
+    "TextBox": ["Text", "PlaceholderText", "ClearTextOnFocus", "MultiLine", "TextEditable",
+                "ShowNativeInput", "CursorPosition"],
+    "TextButton": ["Text", "RichText", "TextScaled", "AutoButtonColor", "Modal"],
+    "ScrollingFrame": ["CanvasSize", "AutomaticCanvasSize", "CanvasPosition", "ScrollBarThickness",
+                       "ScrollingDirection", "ElasticBehavior", "ScrollingEnabled"],
+    "ViewportFrame": ["CurrentCamera", "Ambient", "LightColor", "LightDirection", "ImageColor3"],
+    "CanvasGroup": ["GroupTransparency", "GroupColor3"],
+    "UIListLayout": ["FillDirection", "HorizontalAlignment", "VerticalAlignment", "SortOrder",
+                     "Padding", "HorizontalFlex", "VerticalFlex", "ItemLineAlignment", "Wraps"],
+    "UIGridLayout": ["CellSize", "CellPadding", "FillDirection", "FillDirectionMaxCells",
+                     "StartCorner", "SortOrder"],
+    "UIFlexItem": ["FlexMode", "GrowRatio", "ShrinkRatio", "ItemLineAlignment"],
+    "UIAspectRatioConstraint": ["AspectRatio", "AspectType", "DominantAxis"],
+    "UISizeConstraint": ["MinSize", "MaxSize"],
+    "UITextSizeConstraint": ["MinTextSize", "MaxTextSize"],
+    "UIScale": ["Scale"],
+    "UIPadding": ["PaddingTop", "PaddingBottom", "PaddingLeft", "PaddingRight"],
+    "UICorner": ["CornerRadius"],
+    "UIStroke": ["Thickness", "Color", "Transparency", "ApplyStrokeMode", "StrokeSizingMode",
+                 "BorderStrokePosition", "LineJoinMode"],
+    "UIGradient": ["Color", "Transparency", "Rotation", "Offset", "Enabled"],
+    "UIDragDetector": ["DragStyle", "DragRelativity", "ResponseStyle", "Enabled", "MinDragTranslation",
+                       "MaxDragTranslation", "BoundingUI"],
+    "Path2D": ["Closed", "Color3", "Thickness", "Visible", "ZIndex"],
+    "TweenService": ["Create", "GetValue"],
+    "UserInputService": ["TouchEnabled", "KeyboardEnabled", "GamepadEnabled", "MouseEnabled",
+                         "PreferredInput", "InputBegan", "InputEnded", "GetLastInputType"],
+    "GuiService": ["GetGuiInset", "SelectedObject", "AutoSelectGuiEnabled",
+                   "TouchControlsEnabled"],
+    "ContextActionService": ["BindAction", "UnbindAction", "BindActionAtPriority"],
+}
+_GOTCHA_RE = re.compile(
+    r"\b(note that|must|cannot|can't|does not|doesn't|only|ignored|unless|beta|performance|expensive|"
+    r"instead|won't|no effect|override|overrides|incompatible|not supported|requires|disables)\b", re.I)
+
+
+_GOTCHA_STRONG = re.compile(r"\b(note that|must|cannot|can't|will not|won't|does not|doesn't|ignored|beta|"
+                            r"performance|expensive|no effect|only)\b", re.I)
+_GOTCHA_BAD = re.compile(r"^(It does not implement|For touch|See |For more)", re.I)
+
+
+def gotchas(doc, key_names, limit=2):
+    """Heuristic: shortest-ish description sentences containing warning words."""
+    cands = []
+    texts = [("", doc.get("description") or "")]
+    for m in (doc.get("properties") or []):
+        if isinstance(m, dict) and short_name(m.get("name", "")) in key_names:
+            texts.append((short_name(m["name"]) + ": ", m.get("description") or ""))
+    for prefix, t in texts:
+        flat = clean_block(re.sub(r"<figure>.*?</figure>", " ", t, flags=re.S))
+        flat = re.sub(r"#{2,6} [A-Z][\w ]{2,30}? (?=[A-Z])", "", flat)
+        for sent in re.split(r"(?<=[.!?])\s+", flat):
+            w = len(sent.split())
+            if (6 <= w <= 38 and _GOTCHA_RE.search(sent) and "http" not in sent and "```" not in sent
+                    and not _GOTCHA_BAD.match(sent)):
+                strong = len(_GOTCHA_STRONG.findall(sent))
+                cands.append((-strong, len(cands), prefix + sent))
+    cands.sort()
+    cands = [c[2] for c in cands]
+    seen, out = set(), []
+    for c in cands:
+        k = c[:40]
+        if k not in seen:
+            seen.add(k)
+            out.append(c)
+        if len(out) >= limit:
+            break
+    return out
+
+
+def generate_catalogue(root, out_path, manifest=None):
+    """Write catalogue/gui-parts.md from the API YAML. Returns (n_classes, warnings)."""
+    cdir = os.path.join(root, "classes")
+    if not os.path.isdir(cdir):
+        raise SystemExit("API root not found: %s (run scripts/fetch.sh)" % cdir)
+    docs, errors = {}, []
+    for fn in sorted(os.listdir(cdir)):
+        if fn.endswith(".yaml"):
+            try:
+                d = read_yaml_file(os.path.join(cdir, fn))
+                docs[d["name"]] = d
+            except Exception as e:  # report and continue
+                errors.append("%s: %s" % (fn, e))
+    parent = {n: (d.get("inherits") or [None])[0] for n, d in docs.items()}
+
+    def descends(n, base):
+        seen = set()
+        while n and n not in seen:
+            if n == base:
+                return True
+            seen.add(n)
+            n = parent.get(n)
+        return False
+
+    names = []
+    for n in docs:
+        if n in CAT_EXTRA_CLASSES or any(descends(n, b) for b in CAT_ROOT_BASES):
+            names.append(n)
+    # explicit extras that are not UIComponent/GuiObject descendants keep their YAML-given place
+    order_key = lambda n: (0 if descends(n, "GuiObject") else 1 if descends(n, "UIComponent") else 2, n)
+    names = sorted(set(names), key=order_key)
+    warns = list(errors)
+    lines = ["<!-- GENERATED by `rbxkb catalogue` from creator-docs reference YAML. Do not edit by hand. -->",
+             "# GUI parts catalogue", "",
+             "One compact entry per GUI-related class, generated from the Roblox creator-docs API reference"
+             + (" (commit %s)." % manifest["commit"][:10] if manifest and manifest.get("commit") else "."),
+             "'Gotchas' are auto-extracted warning sentences from the official descriptions, not hand-written.",
+             "Licence of source text: CC-BY-4.0 (Roblox/creator-docs). Full detail: `rbxkb api <Class> [member]`.", ""]
+    for n in names:
+        d = docs[n]
+        chain = []
+        cur = parent.get(n)
+        while cur:
+            chain.append(cur)
+            cur = parent.get(cur)
+        lines.append("## %s" % n)
+        lines.append("Class%s. %s" % ((", inherits " + " > ".join(chain)) if chain else "",
+                                      first_sentence(d.get("summary") or "", 40)))
+        tags = [str(t) for t in (d.get("tags") or []) if t != "Deprecated"]
+        if is_deprecated(d):
+            lines.append("DEPRECATED class: %s" % (d.get("deprecation_message") or "").strip())
+        if tags:
+            lines.append("Tags: " + ", ".join(tags))
+        props = {short_name(m["name"]): m for m in (d.get("properties") or []) if isinstance(m, dict)}
+        feats = CAT_KEY_PROPS.get(n)
+        keyn = []
+        if feats:
+            allm = {}
+            for owner in [n] + chain:
+                od = docs.get(owner) or {}
+                for key in ("properties", "methods", "events"):
+                    for m in (od.get(key) or []):
+                        if isinstance(m, dict) and "name" in m:
+                            allm.setdefault(short_name(m["name"]), (m, owner))
+            ents = []
+            for f in feats:
+                if f in allm:
+                    m, owner = allm[f]
+                    keyn.append(f)
+                    ty = m.get("type")
+                    kind_is_prop = "parameters" not in m
+                    label = (f + (": %s" % ty if ty else "")) if kind_is_prop else (f + param_sig(m) if "parameters" in m else f)
+                    ents.append("%s%s%s - %s" % (label, " [DEPRECATED]" if is_deprecated(m) else "",
+                                                 " (from %s)" % owner if owner != n else "",
+                                                 first_sentence(m.get("summary") or "", 16)))
+                else:
+                    warns.append("%s: key member %s not in YAML" % (n, f))
+            if ents:
+                lines.append("Key members:")
+                lines.extend("- " + e for e in ents)
+        else:
+            own = [m for m in props.values() if not is_deprecated(m)][:6]
+            if own:
+                lines.append("Own properties: " + "; ".join(
+                    "%s: %s" % (short_name(m["name"]), m.get("type")) for m in own)
+                    + (" ..." if len(props) > 6 else ""))
+            keyn = [short_name(m["name"]) for m in own]
+        dep = []
+        for key in ("properties", "methods", "events", "callbacks"):
+            dep += [short_name(m["name"]) for m in (d.get(key) or []) if isinstance(m, dict) and is_deprecated(m)]
+        if dep:
+            lines.append("Deprecated members: " + ", ".join(dep))
+        gs = gotchas(d, set(keyn))
+        if gs:
+            lines.append("Gotchas (auto-extracted):")
+            lines.extend("- " + g for g in gs)
+        lines.append("")
+    # enums and datatypes
+    for sub, lst, title in (("enums", CAT_ENUMS, "GUI-related enums"),
+                            ("datatypes", CAT_DATATYPES, "GUI-related datatypes")):
+        lines.append("## %s" % title)
+        lines.append("")
+        for en in lst:
+            p = os.path.join(root, sub, en + ".yaml")
+            if not os.path.exists(p):
+                warns.append("%s %s not in YAML" % (sub, en))
+                continue
+            try:
+                d = read_yaml_file(p)
+            except Exception as e:
+                warns.append("%s: %s" % (en, e))
+                continue
+            if sub == "enums":
+                its = ", ".join("%s%s" % (i["name"], "*" if is_deprecated(i) else "") for i in (d.get("items") or []))
+                lines.append("### Enum.%s" % en)
+                lines.append("%s Items: %s" % (first_sentence(d.get("summary") or "", 30), clip_words(its, 60)))
+            else:
+                lines.append("### %s" % en)
+                lines.append(first_sentence(d.get("summary") or "", 40))
+            lines.append("")
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
+    tmp = out_path + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
+        f.write("\n".join(lines) + "\n")
+    os.replace(tmp, out_path)
+    return len(names), warns
+
+
+# --------------------------------------------------------------------------------------
+# Database
+# --------------------------------------------------------------------------------------
+SCHEMA = """
+CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT);
+CREATE TABLE IF NOT EXISTS files(
+  id INTEGER PRIMARY KEY, source TEXT, label TEXT, kind TEXT, path TEXT UNIQUE, rel TEXT,
+  mtime_ns INTEGER, size INTEGER, sha1 TEXT, title TEXT, error TEXT, nchunks INTEGER DEFAULT 0);
+CREATE TABLE IF NOT EXISTS chunks(
+  id INTEGER PRIMARY KEY, file_id INTEGER, source TEXT, kind TEXT, title TEXT, heading TEXT,
+  anchor TEXT, level INTEGER, start INTEGER, end INTEGER, flags TEXT, words INTEGER, text TEXT);
+CREATE INDEX IF NOT EXISTS chunks_file ON chunks(file_id);
+CREATE INDEX IF NOT EXISTS chunks_title ON chunks(title COLLATE NOCASE);
+CREATE VIRTUAL TABLE IF NOT EXISTS fts USING fts5(title, heading, alt, body, tokenize = porter);
+"""
+
+
+def open_db(cfg, create=False):
+    path = cfg["db"]
+    if not create and not os.path.exists(path):
+        raise SystemExit("No index at %s. Run: rbxkb index" % path)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    conn = sqlite3.connect(path)
+    conn.row_factory = sqlite3.Row
+    try:
+        conn.execute("CREATE VIRTUAL TABLE IF NOT EXISTS _fts5_probe USING fts5(x)")
+        conn.execute("DROP TABLE IF EXISTS _fts5_probe")
+    except sqlite3.OperationalError:
+        raise SystemExit("This Python's sqlite3 lacks FTS5. Use another python3 (e.g. `uv run python`, "
+                         "or Homebrew python) - rbxkb needs FTS5 for ranked search.")
+    if create:
+        have = None
+        try:
+            have = conn.execute("SELECT v FROM meta WHERE k='schema'").fetchone()
+        except sqlite3.OperationalError:
+            pass
+        if have is not None and have[0] != SCHEMA_VERSION:
+            conn.close()
+            os.remove(path)
+            conn = sqlite3.connect(path)
+            conn.row_factory = sqlite3.Row
+        conn.executescript(SCHEMA)
+        conn.execute("INSERT OR REPLACE INTO meta VALUES('schema', ?)", (SCHEMA_VERSION,))
+    return conn
+
+
+def walk_source(src):
+    """Yield absolute file paths for a source entry."""
+    root = src["root"]
+    if not os.path.isdir(root):
+        return
+    exts = (".yaml",) if src["kind"] == "api" else (".md",)
+    only = set(src.get("only") or [])
+    excl = [os.path.join(root, e) for e in (src.get("exclude") or [])]
+    for dp, dns, fns in os.walk(root):
+        dns[:] = sorted(d for d in dns if d not in SKIP_DIRS and not d.startswith(".")
+                        and not any(os.path.join(dp, d) == e for e in excl))
+        for fn in sorted(fns):
+            if fn.endswith(exts) and (not only or fn in only):
+                yield os.path.join(dp, fn)
+
+
+def insert_chunks(conn, file_id, source, chunks):
+    for c in chunks:
+        title = c["title"]
+        words = len(c["text"].split())
+        cur = conn.execute(
+            "INSERT INTO chunks(file_id,source,kind,title,heading,anchor,level,start,end,flags,words,text) "
+            "VALUES(?,?,?,?,?,?,?,?,?,?,?,?)",
+            (file_id, source, c["kind"], title, c["heading"], c["anchor"], c["level"], c["start"],
+             c["end"], c.get("flags", ""), words, c["text"]))
+        conn.execute("INSERT INTO fts(rowid,title,heading,alt,body) VALUES(?,?,?,?,?)",
+                     (cur.lastrowid, title, c["heading"], camel_split(title + " " + c["heading"]), c["text"]))
+
+
+def drop_file(conn, file_id):
+    conn.execute("DELETE FROM fts WHERE rowid IN (SELECT id FROM chunks WHERE file_id=?)", (file_id,))
+    conn.execute("DELETE FROM chunks WHERE file_id=?", (file_id,))
+
+
+def rel_posix(path, root):
+    return os.path.relpath(path, root).replace(os.sep, "/")
+
+
+def index_one(conn, src, path, stats, errors, full):
+    try:
+        st = os.stat(path)
+    except OSError as e:
+        errors.append((path, "stat failed: %s" % e))
+        return
+    row = conn.execute("SELECT * FROM files WHERE path=?", (path,)).fetchone()
+    if row and not full and row["mtime_ns"] == st.st_mtime_ns and row["size"] == st.st_size:
+        stats["unchanged"] += 1
+        if row["error"]:
+            errors.append((path, row["error"]))
+        return
+    err, chunks, title, sha = None, [], "", ""
+    try:
+        with open(path, "rb") as f:
+            data = f.read()
+        sha = hashlib.sha1(data).hexdigest()
+        if row and not full and row["sha1"] == sha and not row["error"]:
+            conn.execute("UPDATE files SET mtime_ns=?, size=? WHERE id=?", (st.st_mtime_ns, st.st_size, row["id"]))
+            stats["unchanged"] += 1
+            return
+        text = data.decode("utf-8")
+        if src["kind"] == "api":
+            title, chunks = api_chunks(load_yaml(text))
+            for c in chunks:
+                c["source"] = "api"
+        else:
+            title, mc = md_chunks(text, os.path.splitext(os.path.basename(path))[0])
+            if title.strip().lower() == "include" or rel_posix(path, src["root"]).startswith("includes/"):
+                title = "[include] " + os.path.splitext(rel_posix(path, src["root"]))[0]
+            chunks = [dict(c, kind="section", title=title) for c in mc]
+            if src.get("label") == "gui-catalogue":
+                # catalogue sections: title is the class name (the '## Name' heading)
+                for c in chunks:
+                    if c["level"] == 2:
+                        c["kind"] = "catalogue"
+                        c["title"] = c["heading"]
+    except Exception as e:  # report + skip; never abort the whole index
+        err = "%s: %s" % (type(e).__name__, e)
+    rel = os.path.relpath(path, src["root"])
+    if row:
+        drop_file(conn, row["id"])
+        conn.execute("DELETE FROM files WHERE id=?", (row["id"],))
+    cur = conn.execute(
+        "INSERT INTO files(source,label,kind,path,rel,mtime_ns,size,sha1,title,error,nchunks) VALUES(?,?,?,?,?,?,?,?,?,?,?)",
+        (src["id"], src.get("label", src["id"]), src["kind"], path, rel, st.st_mtime_ns, st.st_size, sha,
+         title, err, len(chunks)))
+    if err:
+        errors.append((path, err))
+        stats["errors"] += 1
+        return
+    insert_chunks(conn, cur.lastrowid, src["id"], chunks)
+    stats["indexed"] += 1
+
+
+def cmd_index(args, cfg):
+    t0 = time.time()
+    conn = open_db(cfg, create=True)
+    if args.full:
+        conn.execute("DELETE FROM fts")
+        conn.execute("DELETE FROM chunks")
+        conn.execute("DELETE FROM files")
+    stats = {"indexed": 0, "unchanged": 0, "errors": 0, "removed": 0}
+    errors, missing, seen = [], [], set()
+    for src in cfg["sources"]:
+        if not os.path.isdir(src["root"]):
+            missing.append(src["root"])
+            continue
+        for path in walk_source(src):
+            seen.add(path)
+            index_one(conn, src, path, stats, errors, False)
+        conn.commit()
+    for row in conn.execute("SELECT id, path FROM files").fetchall():
+        if row["path"] not in seen:
+            drop_file(conn, row["id"])
+            conn.execute("DELETE FROM files WHERE id=?", (row["id"],))
+            stats["removed"] += 1
+    manifest = {}
+    if os.path.exists(cfg.get("manifest", "")):
+        try:
+            manifest = json.load(open(cfg["manifest"]))
+        except Exception:
+            pass
+    conn.execute("INSERT OR REPLACE INTO meta VALUES('indexed_at', ?)", (time.strftime("%Y-%m-%dT%H:%M:%S"),))
+    conn.execute("INSERT OR REPLACE INTO meta VALUES('docs_commit', ?)", (manifest.get("commit", ""),))
+    conn.commit()
+    n_files = conn.execute("SELECT count(*) FROM files").fetchone()[0]
+    n_chunks = conn.execute("SELECT count(*) FROM chunks").fetchone()[0]
+    out = ["indexed %d, unchanged %d, removed %d, errors %d  (%d files, %d sections, %.1fs)"
+           % (stats["indexed"], stats["unchanged"], stats["removed"], len(errors), n_files, n_chunks,
+              time.time() - t0)]
+    for p in missing:
+        out.append("WARNING source root missing, skipped: %s" % p)
+    for p, e in errors[:20]:
+        out.append("ERROR skipped %s -> %s" % (display_path(p), e))
+    if len(errors) > 20:
+        out.append("... %d more errors (rbxkb stats)" % (len(errors) - 20))
+    print("\n".join(out))
+    conn.close()
+    return 0
+
+
+# --------------------------------------------------------------------------------------
+# Search
+# --------------------------------------------------------------------------------------
+STOP = set("a an and are as at be by for from how in is it of on or that the this to with what when where which "
+           "why do does can i my use using into vs".split())
+ENTITY_KINDS = ("class", "enum", "datatype", "library", "global", "catalogue")
+
+
+def display_path(p):
+    p = os.path.abspath(p)
+    if p.startswith(WORKSPACE + os.sep):
+        return os.path.relpath(p, WORKSPACE)
+    if p.startswith(HOME + os.sep):
+        return "~" + p[len(HOME):]
+    return p
+
+
+def query_terms(q):
+    toks = [t.lower() for t in re.findall(r"[A-Za-z0-9_]+", q)]
+    terms = [t for t in toks if t not in STOP and not (len(t) == 1)]
+    return toks, terms or toks
+
+
+def make_snippet(text, terms, n=SNIPPET_WORDS):
+    words = text.split()
+    if len(words) <= n:
+        return text
+    hit = None
+    tl = [t for t in terms if len(t) >= 3]
+    stems = [t[:max(4, len(t) - 2)] if len(t) > 5 else t for t in tl]
+    for k, w in enumerate(words):
+        lw = w.lower()
+        if any(s in lw for s in stems):
+            hit = k
+            break
+    start = 0 if hit is None or hit < 25 else max(0, hit - 10)
+    seg = words[start:start + n]
+    return ("... " if start else "") + " ".join(seg) + (" ..." if start + n < len(words) else "")
+
+
+def source_url(row, path, rel):
+    if row["source"] == "docs":
+        if rel.startswith("includes/"):
+            return None
+        r = rel[:-3] if rel.endswith(".md") else rel
+        if r.endswith("/index"):
+            r = r[:-6]
+        u = DOCS_BASE + r
+        return u + ("#" + row["anchor"] if row["anchor"] else "")
+    if row["source"] == "api":
+        base = os.path.splitext(os.path.basename(path))[0]
+        folder = os.path.basename(os.path.dirname(path))
+        u = DOCS_BASE + "reference/engine/%s/%s" % (folder, base)
+        return u + ("#" + short_name(row["anchor"]) if row["anchor"] else "")
+    return None
+
+
+def do_search(conn, q, n=5, source=None, per_file=None):
+    """Return ranked rows (sqlite Rows + extra fields) for the query."""
+    toks, terms = query_terms(q)
+    if not terms:
+        return []
+    names = set()
+    cands = list(terms)
+    # entity detection: single tokens and concatenations of 2-4 adjacent tokens ("sorted map")
+    seq = [t for t in toks if t not in STOP] or toks
+    probes = set(seq)
+    for ln in (2, 3, 4):
+        for k in range(len(seq) - ln + 1):
+            probes.add("".join(seq[k:k + ln]))
+    exact_ids = {}
+    for pr in probes:
+        for r in conn.execute(
+                "SELECT id, kind, title, source FROM chunks WHERE title=? COLLATE NOCASE AND "
+                "kind IN ('class','enum','datatype','library','global','catalogue')", (pr,)):
+            if source and r["source"] != source:
+                continue
+            exact_ids[r["id"]] = pr
+            names.add(pr)
+    fts_terms = sorted(set(cands) | names)
+    fq = " OR ".join('"%s"' % t.replace('"', "") for t in fts_terms)
+    sql = ("SELECT c.id, c.source, c.kind, c.title, c.heading, c.anchor, c.flags, c.words, c.text, c.file_id, "
+           "f.path, f.rel, bm25(fts, 8.0, 3.0, 3.0, 1.0) AS score FROM fts "
+           "JOIN chunks c ON c.id = fts.rowid JOIN files f ON f.id = c.file_id WHERE fts MATCH ?")
+    params = [fq]
+    if source:
+        sql += " AND c.source = ?"
+        params.append(source)
+    sql += " ORDER BY score LIMIT 300"
+    rows = [dict(r) for r in conn.execute(sql, params)]
+    have = {r["id"] for r in rows}
+    for cid in exact_ids:
+        if cid not in have:
+            r = conn.execute("SELECT c.id,c.source,c.kind,c.title,c.heading,c.anchor,c.flags,c.words,c.text,c.file_id,"
+                             "f.path,f.rel,0.0 AS score FROM chunks c JOIN files f ON f.id=c.file_id WHERE c.id=?",
+                             (cid,)).fetchone()
+            rows.append(dict(r))
+    tset = set(terms)
+    for r in rows:
+        s = r["score"]
+        title_l = r["title"].lower()
+        if r["id"] in exact_ids:
+            s -= 1000 if r["kind"] != "catalogue" else 900
+        elif r["kind"] in ("property", "method", "event", "callback", "function", "constructor", "constant"):
+            cls = re.split(r"[.:]", r["title"])[0].lower()
+            mem = short_name(r["title"]).lower()
+            if cls in probes and mem in probes:
+                s -= 60
+            elif mem in tset:
+                s -= 6
+        if "deprecated" in (r["flags"] or ""):
+            s += 4
+        if r["words"] < 15:
+            s += 2
+        r["score"] = s
+    rows.sort(key=lambda r: r["score"])
+    # Selection: per-file cap, and at most ~60% API hits so guides/wiki notes are not crowded out
+    # (use --source api for API-only). Leftover slots are back-filled in rank order.
+    api_cap = n if source == "api" else max(1, int(round(n * 0.6)))
+    picked, per, n_api = [], {}, 0
+    for r in rows:
+        cap = per_file if per_file else (3 if r["source"] == "api" else 2)
+        if per.get(r["file_id"], 0) >= cap:
+            continue
+        if r["source"] == "api" and n_api >= api_cap:
+            continue
+        per[r["file_id"]] = per.get(r["file_id"], 0) + 1
+        n_api += r["source"] == "api"
+        picked.append(r)
+        if len(picked) >= n:
+            break
+    if len(picked) < n:
+        for r in rows:
+            if r not in picked and per.get(r["file_id"], 0) < (per_file or (3 if r["source"] == "api" else 2)):
+                per[r["file_id"]] = per.get(r["file_id"], 0) + 1
+                picked.append(r)
+                if len(picked) >= n:
+                    break
+    out = sorted(picked, key=lambda r: r["score"])
+    return out, terms
+
+
+def cap_output(lines, max_words, hint):
+    """Join lines but stop at max_words, appending a note on how to see more."""
+    out, total = [], 0
+    for ln in lines:
+        w = len(ln.split())
+        if max_words and total + w > max_words and out:
+            out.append("[output capped at %d words; %s]" % (max_words, hint))
+            return "\n".join(out)
+        out.append(ln)
+        total += w
+    return "\n".join(out)
+
+
+def cmd_search(args, cfg):
+    conn = open_db(cfg)
+    t0 = time.time()
+    res = do_search(conn, args.query, args.n, args.source)
+    rows, terms = res if res else ([], [])
+    ms = (time.time() - t0) * 1000
+    hits = []
+    for i, r in enumerate(rows, 1):
+        path = display_path(r["path"])
+        anchor = r["anchor"]
+        loc = path + ("#" + anchor if anchor else "")
+        hits.append(dict(rank=i, id=r["id"], source=r["source"], kind=r["kind"], title=r["title"],
+                         heading=r["heading"], path=path, anchor=anchor, ref=loc,
+                         url=source_url(r, r["path"], r["rel"]), flags=r["flags"] or "",
+                         snippet=make_snippet(r["text"], terms)))
+    if args.json:
+        print(json.dumps(dict(query=args.query, ms=round(ms, 1), hits=hits), indent=1))
+        return 0 if hits else 1
+    if not hits:
+        print("No results for %r%s. Try fewer/other words, or drop --source." % (
+            args.query, " in source=%s" % args.source if args.source else ""))
+        return 1
+    lines = []
+    for h in hits:
+        head = h["title"] if h["kind"] in ENTITY_KINDS or h["source"] == "api" else h["title"]
+        sub = ""
+        if h["source"] == "api":
+            sub = " (%s)" % h["kind"]
+        elif h["heading"] and h["kind"] != "catalogue":
+            sub = " > " + h["heading"]
+        fl = " [%s]" % h["flags"] if "deprecated" in h["flags"] else ""
+        lines.append("%d) [%s] %s%s%s  #%d" % (h["rank"], h["source"], head, sub, fl, h["id"]))
+        lines.append("   " + h["ref"])
+        lines.append("   " + h["snippet"])
+    lines.append("-> more: rbxkb show <#id> [--section \"<heading>\"] | rbxkb api <Class> [member] | "
+                 "-n 10 | --source docs|api|wiki|gui|notes")
+    print(cap_output(lines, args.max_words, "use -n fewer hits, or rbxkb show <#id>"))
+    return 0
+
+
+# --------------------------------------------------------------------------------------
+# show
+# --------------------------------------------------------------------------------------
+def resolve_file(conn, arg):
+    """Find a file row from an absolute/relative path or a path suffix."""
+    cands = [arg, os.path.join(os.getcwd(), arg), os.path.join(WORKSPACE, arg), os.path.join(REPO, arg),
+             os.path.expanduser(arg)]
+    for c in cands:
+        r = conn.execute("SELECT * FROM files WHERE path=?", (os.path.abspath(c),)).fetchone()
+        if r:
+            return r
+    rows = conn.execute("SELECT * FROM files WHERE path LIKE ? ESCAPE '\\' ORDER BY length(path) LIMIT 5",
+                        ("%" + arg.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_"),)).fetchall()
+    if len(rows) >= 1:
+        return rows[0]
+    return None
+
+
+def read_lines(path):
+    with open(path, encoding="utf-8") as f:
+        return f.read().split("\n")
+
+
+def render_md_range(lines, a, b, max_lines):
+    seg = lines[a:b]
+    out = []
+    blank = False
+    for ln in seg:
+        if _TAG_ONLY.match(ln):
+            continue
+        if ln.strip() == "":
+            if blank:
+                continue
+            blank = True
+        else:
+            blank = False
+        out.append(_REF_RE.sub(lambda m: m.group(1), ln))
+    while out and out[-1].strip() == "":
+        out.pop()
+    note = None
+    if max_lines and len(out) > max_lines:
+        note = "[%d more lines; use --max-lines %d]" % (len(out) - max_lines, len(out))
+        out = out[:max_lines]
+    return out, note
+
+
+_TAG_ONLY = re.compile(r"^\s*</?(img|figure|figcaption|Alert|video|source|br|GridContainer|Tabs|TabItem)\b[^>]*>?\s*$", re.I)
+
+
+def section_range(lines, heads, hi):
+    level = heads[hi][1]
+    end = len(lines)
+    for h in heads[hi + 1:]:
+        if h[1] <= level:
+            end = h[0]
+            break
+    return heads[hi][0], end
+
+
+def cmd_show(args, cfg):
+    conn = open_db(cfg)
+    arg = args.target.lstrip("#")
+    max_lines = args.max_lines
+    unlimited = args.max_lines is not None or args.full
+    max_lines = max_lines if max_lines is not None else 40
+    chunk = None
+    if arg.isdigit():
+        chunk = conn.execute("SELECT c.*, f.path, f.rel, f.kind AS fkind, f.label FROM chunks c JOIN files f ON f.id=c.file_id "
+                             "WHERE c.id=?", (int(arg),)).fetchone()
+        if not chunk:
+            print("No chunk with id %s." % arg)
+            return 1
+        frow = None
+        path = chunk["path"]
+        fkind = chunk["fkind"]
+    else:
+        frow = resolve_file(conn, args.target)
+        if not frow:
+            print("No indexed file matches %r. Use a path from `rbxkb search`." % args.target)
+            return 1
+        path, fkind = frow["path"], frow["kind"]
+    if fkind == "api":
+        base = os.path.splitext(os.path.basename(path))[0]
+        member = None
+        if chunk and chunk["anchor"]:
+            member = short_name(chunk["anchor"])
+        args2 = argparse.Namespace(name=base, member=args.section or member, inherited=False,
+                                   full=args.full, max_words=args.max_words)
+        return cmd_api(args2, cfg)
+    lines = read_lines(path)
+    meta, start = split_front_matter(lines)
+    heads = parse_headings(lines, start)
+    title = meta.get("title") or (heads[0][2] if heads else os.path.basename(path))
+    hdr = "%s  [%s]" % (title, display_path(path))
+    rel = (chunk["rel"] if chunk else frow["rel"])
+    src = chunk["source"] if chunk else frow["source"]
+    if src == "docs":
+        r = rel[:-3] if rel.endswith(".md") else rel
+        hdr += "\n" + DOCS_BASE + (r[:-6] if r.endswith("/index") else r)
+    if chunk is not None and not args.section:
+        a, b = chunk["start"], chunk["end"]
+        if chunk["level"] > 0 or chunk["heading"]:
+            # include full section incl. subsections when the user asks by id
+            hi = next((k for k, h in enumerate(heads) if h[0] == a), None)
+            if hi is not None:
+                a, b = section_range(lines, heads, hi)
+        body, note = render_md_range(lines, a, b, max_lines)
+        out = [hdr] + body + ([note] if note else [])
+    elif args.section:
+        want = args.section.lower().lstrip("# ").strip()
+        ws = slugify(args.section)
+        exact = [k for k, h in enumerate(heads) if h[2].lower() == want or slugify(h[2]) == ws]
+        part = [k for k, h in enumerate(heads) if want in h[2].lower()]
+        pick = exact or part
+        if not pick:
+            out = [hdr, "No heading matching %r. Headings:" % args.section]
+            out += ["  %s%s" % ("  " * (h[1] - 1), h[2]) for h in heads[:60]]
+        else:
+            a, b = section_range(lines, heads, pick[0])
+            body, note = render_md_range(lines, a, b, max_lines)
+            out = [hdr] + body + ([note] if note else [])
+            if len(pick) > 1:
+                out.append("[other matches: %s]" % "; ".join(heads[k][2] for k in pick[1:6]))
+    else:
+        # no section: outline + intro, never the whole file
+        out = [hdr, "Outline (use --section \"<heading>\"):"]
+        out += ["  %s%s" % ("  " * (h[1] - 1), h[2]) for h in heads[:45]]
+        if len(heads) > 45:
+            out.append("  ... %d more headings" % (len(heads) - 45))
+        first = heads[0][0] if heads else len(lines)
+        intro, note = render_md_range(lines, start, first, 12)
+        if intro:
+            out += ["Intro:"] + intro + (["[intro truncated; read a heading with --section]"] if note else [])
+    text = "\n".join(out)
+    if not unlimited:
+        text = cap_output(text.split("\n"), args.max_words, "use --max-lines N or --section for a narrower slice")
+    print(text)
+    return 0
+
+
+# --------------------------------------------------------------------------------------
+# api, stats, catalogue commands
+# --------------------------------------------------------------------------------------
+def cmd_api(args, cfg):
+    root = api_root(cfg)
+    path, canon = find_api_file(root, args.name)
+    if not path:
+        sug = canon or []
+        print("No API entry named %r.%s" % (args.name, (" Did you mean: " + ", ".join(sug)) if sug else
+                                             " Try: rbxkb search \"%s\" --source api" % args.name))
+        return 1
+    doc = read_yaml_file(path)
+    if getattr(args, "member", None):
+        lines = render_member(root, canon, doc, args.member)
+    else:
+        lines = render_api_overview(root, canon, doc, inherited=getattr(args, "inherited", False),
+                                    max_words=args.max_words, full=args.full)
+    cap = 0 if args.full else (args.max_words if not getattr(args, "inherited", False) else args.max_words * 2)
+    print(cap_output(lines, cap, "use --full, or rbxkb api %s <member>" % canon))
+    return 0
+
+
+def cmd_stats(args, cfg):
+    conn = open_db(cfg)
+    q = lambda s, *a: conn.execute(s, a).fetchall()
+    print("db: %s (%.1f MB)  schema %s  indexed_at %s" % (
+        display_path(cfg["db"]), os.path.getsize(cfg["db"]) / 1e6,
+        q("SELECT v FROM meta WHERE k='schema'")[0][0], (q("SELECT v FROM meta WHERE k='indexed_at'") or [[""]])[0][0]))
+    mc = q("SELECT v FROM meta WHERE k='docs_commit'")
+    if mc and mc[0][0]:
+        print("creator-docs commit: %s (CC-BY-4.0)" % mc[0][0])
+    print("%-6s %6s %9s %9s %7s" % ("source", "files", "sections", "words", "errors"))
+    for r in q("SELECT f.source s, count(*) nf, sum(f.nchunks) nc, sum(f.error IS NOT NULL) ne FROM files f GROUP BY f.source ORDER BY s"):
+        w = q("SELECT coalesce(sum(words),0) FROM chunks WHERE source=?", r["s"])[0][0]
+        print("%-6s %6d %9d %9d %7d" % (r["s"], r["nf"], r["nc"] or 0, w, r["ne"] or 0))
+    print("by label:")
+    for r in q("SELECT label, source, count(*) nf, sum(nchunks) nc FROM files GROUP BY label, source ORDER BY source, label"):
+        print("  %-22s %-5s files=%-5d sections=%d" % (r["label"], r["source"], r["nf"], r["nc"] or 0))
+    errs = q("SELECT path, error FROM files WHERE error IS NOT NULL")
+    for r in errs[:10]:
+        print("ERROR %s -> %s" % (display_path(r["path"]), r["error"]))
+    return 0
+
+
+def cmd_catalogue(args, cfg):
+    manifest = {}
+    if os.path.exists(cfg.get("manifest", "")):
+        manifest = json.load(open(cfg["manifest"]))
+    n, warns = generate_catalogue(api_root(cfg), args.out or cfg["catalogue_out"], manifest)
+    print("wrote %s: %d classes" % (display_path(args.out or cfg["catalogue_out"]), n))
+    for w in warns:
+        print("WARNING " + w)
+    return 0
+
+
+# --------------------------------------------------------------------------------------
+def build_parser():
+    ap = argparse.ArgumentParser(prog="rbxkb", description="Local Roblox knowledge base search.")
+    ap.add_argument("--config", help="JSON config overriding sources/db (default: built-in or $RBXKB_CONFIG)")
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("index", help="build or refresh the database")
+    p.add_argument("--full", action="store_true", help="rebuild everything")
+    p = sub.add_parser("search", help="ranked section search")
+    p.add_argument("query")
+    p.add_argument("-n", type=int, default=5)
+    p.add_argument("--source", choices=["docs", "api", "wiki", "gui", "notes"])
+    p.add_argument("--json", action="store_true")
+    p.add_argument("--max-words", type=int, default=DEFAULT_MAX_WORDS)
+    p = sub.add_parser("show", help="print one section")
+    p.add_argument("target", help="chunk id (from search, e.g. 123) or file path")
+    p.add_argument("--section")
+    p.add_argument("--max-lines", type=int)
+    p.add_argument("--full", action="store_true")
+    p.add_argument("--max-words", type=int, default=DEFAULT_MAX_WORDS)
+    p = sub.add_parser("api", help="compact API entry")
+    p.add_argument("name")
+    p.add_argument("member", nargs="?")
+    p.add_argument("--inherited", action="store_true")
+    p.add_argument("--full", action="store_true")
+    p.add_argument("--max-words", type=int, default=DEFAULT_MAX_WORDS)
+    sub.add_parser("stats")
+    p = sub.add_parser("catalogue", help="regenerate catalogue/gui-parts.md from the API YAML")
+    p.add_argument("--out")
+    return ap
+
+
+def main(argv=None):
+    args = build_parser().parse_args(argv)
+    cfg = load_config(args.config)
+    fn = {"index": cmd_index, "search": cmd_search, "show": cmd_show, "api": cmd_api,
+          "stats": cmd_stats, "catalogue": cmd_catalogue}[args.cmd]
+    try:
+        return fn(args, cfg) or 0
+    except BrokenPipeError:
+        return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

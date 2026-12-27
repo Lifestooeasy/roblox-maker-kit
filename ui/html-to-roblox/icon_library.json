@@ -1,0 +1,1519 @@
+{
+ "fontPaths": {
+  "BuilderIcons": "rbxasset://LuaPackages/Packages/_Index/BuilderIcons/BuilderIcons/BuilderIcons.json",
+  "BuilderSans": "rbxasset://fonts/families/BuilderSans.json",
+  "BuilderMono": "rbxasset://fonts/families/BuilderMono.json",
+  "BuilderExtended": "rbxasset://fonts/families/BuilderExtended.json",
+  "GothamSSm": "rbxasset://fonts/families/GothamSSm.json",
+  "RobotoMono": "rbxasset://fonts/families/RobotoMono.json",
+  "Roboto": "rbxasset://fonts/families/Roboto.json",
+  "RobotoCondensed": "rbxasset://fonts/families/RobotoCondensed.json",
+  "SourceSansPro": "rbxasset://fonts/families/SourceSansPro.json",
+  "Inconsolata": "rbxasset://fonts/families/Inconsolata.json",
+  "_unavailable": [
+   "Gotham (legacy \u2014 only GothamSSm works)",
+   "Code, Inter, Lato, OpenSans, Quicksand",
+   "Noto, NotoSans, NotoSansSymbols, NotoSansSymbols2, NotoColorEmoji (NOT exposed as developer-callable)",
+   "Twemoji, TwemojiMozilla (engine-internal only \u2014 used via emoji codepoint fallback)"
+  ]
+ },
+ "icons": [
+  {
+   "id": "bi.check",
+   "type": "builder_icon",
+   "name": "check"
+  },
+  {
+   "id": "bi.check-large",
+   "type": "builder_icon",
+   "name": "check-large"
+  },
+  {
+   "id": "bi.check-small",
+   "type": "builder_icon",
+   "name": "check-small"
+  },
+  {
+   "id": "bi.checkmark-square",
+   "type": "builder_icon",
+   "name": "checkmark-square"
+  },
+  {
+   "id": "bi.circle-check",
+   "type": "builder_icon",
+   "name": "circle-check"
+  },
+  {
+   "id": "bi.circle-minus",
+   "type": "builder_icon",
+   "name": "circle-minus"
+  },
+  {
+   "id": "bi.circle-plus",
+   "type": "builder_icon",
+   "name": "circle-plus"
+  },
+  {
+   "id": "bi.circle-x",
+   "type": "builder_icon",
+   "name": "circle-x"
+  },
+  {
+   "id": "bi.crop",
+   "type": "builder_icon",
+   "name": "crop"
+  },
+  {
+   "id": "bi.eraser",
+   "type": "builder_icon",
+   "name": "eraser"
+  },
+  {
+   "id": "bi.gear",
+   "type": "builder_icon",
+   "name": "gear"
+  },
+  {
+   "id": "bi.minus",
+   "type": "builder_icon",
+   "name": "minus"
+  },
+  {
+   "id": "bi.minus-small",
+   "type": "builder_icon",
+   "name": "minus-small"
+  },
+  {
+   "id": "bi.paint-brush",
+   "type": "builder_icon",
+   "name": "paint-brush"
+  },
+  {
+   "id": "bi.paint-bucket",
+   "type": "builder_icon",
+   "name": "paint-bucket"
+  },
+  {
+   "id": "bi.pencil",
+   "type": "builder_icon",
+   "name": "pencil"
+  },
+  {
+   "id": "bi.pencil-square",
+   "type": "builder_icon",
+   "name": "pencil-square"
+  },
+  {
+   "id": "bi.plus-large",
+   "type": "builder_icon",
+   "name": "plus-large"
+  },
+  {
+   "id": "bi.plus-small",
+   "type": "builder_icon",
+   "name": "plus-small"
+  },
+  {
+   "id": "bi.square-check",
+   "type": "builder_icon",
+   "name": "square-check"
+  },
+  {
+   "id": "bi.square-minus",
+   "type": "builder_icon",
+   "name": "square-minus"
+  },
+  {
+   "id": "bi.trash-can",
+   "type": "builder_icon",
+   "name": "trash-can"
+  },
+  {
+   "id": "bi.x",
+   "type": "builder_icon",
+   "name": "x"
+  },
+  {
+   "id": "bi.x-small",
+   "type": "builder_icon",
+   "name": "x-small"
+  },
+  {
+   "id": "bi.arrow-large-down",
+   "type": "builder_icon",
+   "name": "arrow-large-down"
+  },
+  {
+   "id": "bi.arrow-large-up",
+   "type": "builder_icon",
+   "name": "arrow-large-up"
+  },
+  {
+   "id": "bi.arrow-large-left",
+   "type": "builder_icon",
+   "name": "arrow-large-left"
+  },
+  {
+   "id": "bi.arrow-large-right",
+   "type": "builder_icon",
+   "name": "arrow-large-right"
+  },
+  {
+   "id": "bi.arrow-medium-down",
+   "type": "builder_icon",
+   "name": "arrow-medium-down"
+  },
+  {
+   "id": "bi.arrow-medium-up",
+   "type": "builder_icon",
+   "name": "arrow-medium-up"
+  },
+  {
+   "id": "bi.arrow-medium-left",
+   "type": "builder_icon",
+   "name": "arrow-medium-left"
+  },
+  {
+   "id": "bi.arrow-medium-right",
+   "type": "builder_icon",
+   "name": "arrow-medium-right"
+  },
+  {
+   "id": "bi.arrow-small-down",
+   "type": "builder_icon",
+   "name": "arrow-small-down"
+  },
+  {
+   "id": "bi.arrow-small-up",
+   "type": "builder_icon",
+   "name": "arrow-small-up"
+  },
+  {
+   "id": "bi.arrow-small-left",
+   "type": "builder_icon",
+   "name": "arrow-small-left"
+  },
+  {
+   "id": "bi.arrow-small-right",
+   "type": "builder_icon",
+   "name": "arrow-small-right"
+  },
+  {
+   "id": "bi.arrow-up-right-from-square",
+   "type": "builder_icon",
+   "name": "arrow-up-right-from-square"
+  },
+  {
+   "id": "bi.caret-small-down",
+   "type": "builder_icon",
+   "name": "caret-small-down"
+  },
+  {
+   "id": "bi.caret-small-up",
+   "type": "builder_icon",
+   "name": "caret-small-up"
+  },
+  {
+   "id": "bi.caret-small-left",
+   "type": "builder_icon",
+   "name": "caret-small-left"
+  },
+  {
+   "id": "bi.caret-small-right",
+   "type": "builder_icon",
+   "name": "caret-small-right"
+  },
+  {
+   "id": "bi.chevron-large-down",
+   "type": "builder_icon",
+   "name": "chevron-large-down"
+  },
+  {
+   "id": "bi.chevron-large-up",
+   "type": "builder_icon",
+   "name": "chevron-large-up"
+  },
+  {
+   "id": "bi.chevron-large-left",
+   "type": "builder_icon",
+   "name": "chevron-large-left"
+  },
+  {
+   "id": "bi.chevron-large-right",
+   "type": "builder_icon",
+   "name": "chevron-large-right"
+  },
+  {
+   "id": "bi.chevron-small-down",
+   "type": "builder_icon",
+   "name": "chevron-small-down"
+  },
+  {
+   "id": "bi.chevron-small-up",
+   "type": "builder_icon",
+   "name": "chevron-small-up"
+  },
+  {
+   "id": "bi.chevron-small-left",
+   "type": "builder_icon",
+   "name": "chevron-small-left"
+  },
+  {
+   "id": "bi.chevron-small-right",
+   "type": "builder_icon",
+   "name": "chevron-small-right"
+  },
+  {
+   "id": "bi.circle-three-dots-horizontal",
+   "type": "builder_icon",
+   "name": "circle-three-dots-horizontal"
+  },
+  {
+   "id": "bi.circle-three-dots-vertical",
+   "type": "builder_icon",
+   "name": "circle-three-dots-vertical"
+  },
+  {
+   "id": "bi.sidebar",
+   "type": "builder_icon",
+   "name": "sidebar"
+  },
+  {
+   "id": "bi.three-bars-horizontal",
+   "type": "builder_icon",
+   "name": "three-bars-horizontal"
+  },
+  {
+   "id": "bi.three-bars-horizontal-chevron-left",
+   "type": "builder_icon",
+   "name": "three-bars-horizontal-chevron-left"
+  },
+  {
+   "id": "bi.three-bars-horizontal-narrowing",
+   "type": "builder_icon",
+   "name": "three-bars-horizontal-narrowing"
+  },
+  {
+   "id": "bi.three-dots-horizontal",
+   "type": "builder_icon",
+   "name": "three-dots-horizontal"
+  },
+  {
+   "id": "bi.three-dots-vertical",
+   "type": "builder_icon",
+   "name": "three-dots-vertical"
+  },
+  {
+   "id": "bi.arrow-rotate-right",
+   "type": "builder_icon",
+   "name": "arrow-rotate-right"
+  },
+  {
+   "id": "bi.arrow-rotate-right-dashed",
+   "type": "builder_icon",
+   "name": "arrow-rotate-right-dashed"
+  },
+  {
+   "id": "bi.arrow-rotate-down-dashed",
+   "type": "builder_icon",
+   "name": "arrow-rotate-down-dashed"
+  },
+  {
+   "id": "bi.arrow-spin-clockwise",
+   "type": "builder_icon",
+   "name": "arrow-spin-clockwise"
+  },
+  {
+   "id": "bi.arrow-spin-clockwise-dashed",
+   "type": "builder_icon",
+   "name": "arrow-spin-clockwise-dashed"
+  },
+  {
+   "id": "bi.arrow-spin-counter-clockwise",
+   "type": "builder_icon",
+   "name": "arrow-spin-counter-clockwise"
+  },
+  {
+   "id": "bi.clock-spin-reverse",
+   "type": "builder_icon",
+   "name": "clock-spin-reverse"
+  },
+  {
+   "id": "bi.clock-spin-reverse-dashed",
+   "type": "builder_icon",
+   "name": "clock-spin-reverse-dashed"
+  },
+  {
+   "id": "bi.two-arrows-loop-clockwise",
+   "type": "builder_icon",
+   "name": "two-arrows-loop-clockwise"
+  },
+  {
+   "id": "bi.two-arrows-loop-clockwise-1",
+   "type": "builder_icon",
+   "name": "two-arrows-loop-clockwise-1"
+  },
+  {
+   "id": "bi.two-arrows-loop-clockwise-infinity",
+   "type": "builder_icon",
+   "name": "two-arrows-loop-clockwise-infinity"
+  },
+  {
+   "id": "bi.two-arrows-spin-clockwise",
+   "type": "builder_icon",
+   "name": "two-arrows-spin-clockwise"
+  },
+  {
+   "id": "bi.two-arrows-switch-right",
+   "type": "builder_icon",
+   "name": "two-arrows-switch-right"
+  },
+  {
+   "id": "bi.play-small",
+   "type": "builder_icon",
+   "name": "play-small"
+  },
+  {
+   "id": "bi.play-large",
+   "type": "builder_icon",
+   "name": "play-large"
+  },
+  {
+   "id": "bi.play-xlarge",
+   "type": "builder_icon",
+   "name": "play-xlarge"
+  },
+  {
+   "id": "bi.circle-play",
+   "type": "builder_icon",
+   "name": "circle-play"
+  },
+  {
+   "id": "bi.pause-small",
+   "type": "builder_icon",
+   "name": "pause-small"
+  },
+  {
+   "id": "bi.pause-large",
+   "type": "builder_icon",
+   "name": "pause-large"
+  },
+  {
+   "id": "bi.stop-small",
+   "type": "builder_icon",
+   "name": "stop-small"
+  },
+  {
+   "id": "bi.stop-large",
+   "type": "builder_icon",
+   "name": "stop-large"
+  },
+  {
+   "id": "bi.skip-next-small",
+   "type": "builder_icon",
+   "name": "skip-next-small"
+  },
+  {
+   "id": "bi.skip-next-large",
+   "type": "builder_icon",
+   "name": "skip-next-large"
+  },
+  {
+   "id": "bi.skip-previous-small",
+   "type": "builder_icon",
+   "name": "skip-previous-small"
+  },
+  {
+   "id": "bi.skip-previous-large",
+   "type": "builder_icon",
+   "name": "skip-previous-large"
+  },
+  {
+   "id": "bi.lock-closed",
+   "type": "builder_icon",
+   "name": "lock-closed"
+  },
+  {
+   "id": "bi.eye",
+   "type": "builder_icon",
+   "name": "eye"
+  },
+  {
+   "id": "bi.eye-slash",
+   "type": "builder_icon",
+   "name": "eye-slash"
+  },
+  {
+   "id": "bi.bell",
+   "type": "builder_icon",
+   "name": "bell"
+  },
+  {
+   "id": "bi.bell-clock",
+   "type": "builder_icon",
+   "name": "bell-clock"
+  },
+  {
+   "id": "bi.bell-plus",
+   "type": "builder_icon",
+   "name": "bell-plus"
+  },
+  {
+   "id": "bi.bell-slash",
+   "type": "builder_icon",
+   "name": "bell-slash"
+  },
+  {
+   "id": "bi.flag",
+   "type": "builder_icon",
+   "name": "flag"
+  },
+  {
+   "id": "bi.bookmark",
+   "type": "builder_icon",
+   "name": "bookmark"
+  },
+  {
+   "id": "bi.pin",
+   "type": "builder_icon",
+   "name": "pin"
+  },
+  {
+   "id": "bi.pin-slash",
+   "type": "builder_icon",
+   "name": "pin-slash"
+  },
+  {
+   "id": "bi.circle-i",
+   "type": "builder_icon",
+   "name": "circle-i"
+  },
+  {
+   "id": "bi.circle-question",
+   "type": "builder_icon",
+   "name": "circle-question"
+  },
+  {
+   "id": "bi.circle-slash",
+   "type": "builder_icon",
+   "name": "circle-slash"
+  },
+  {
+   "id": "bi.triangle-exclamation",
+   "type": "builder_icon",
+   "name": "triangle-exclamation"
+  },
+  {
+   "id": "bi.signal-exclamation",
+   "type": "builder_icon",
+   "name": "signal-exclamation"
+  },
+  {
+   "id": "bi.clock",
+   "type": "builder_icon",
+   "name": "clock"
+  },
+  {
+   "id": "bi.clock-dashed",
+   "type": "builder_icon",
+   "name": "clock-dashed"
+  },
+  {
+   "id": "bi.key",
+   "type": "builder_icon",
+   "name": "key"
+  },
+  {
+   "id": "bi.fingerprint",
+   "type": "builder_icon",
+   "name": "fingerprint"
+  },
+  {
+   "id": "bi.thumb-up",
+   "type": "builder_icon",
+   "name": "thumb-up"
+  },
+  {
+   "id": "bi.thumb-down",
+   "type": "builder_icon",
+   "name": "thumb-down"
+  },
+  {
+   "id": "bi.sword",
+   "type": "builder_icon",
+   "name": "sword"
+  },
+  {
+   "id": "bi.shield-check",
+   "type": "builder_icon",
+   "name": "shield-check"
+  },
+  {
+   "id": "bi.shield-lock",
+   "type": "builder_icon",
+   "name": "shield-lock"
+  },
+  {
+   "id": "bi.heart",
+   "type": "builder_icon",
+   "name": "heart"
+  },
+  {
+   "id": "bi.flame",
+   "type": "builder_icon",
+   "name": "flame"
+  },
+  {
+   "id": "bi.lightning-bolt",
+   "type": "builder_icon",
+   "name": "lightning-bolt"
+  },
+  {
+   "id": "bi.crosshairs",
+   "type": "builder_icon",
+   "name": "crosshairs"
+  },
+  {
+   "id": "bi.crosshairs-slash",
+   "type": "builder_icon",
+   "name": "crosshairs-slash"
+  },
+  {
+   "id": "bi.crown",
+   "type": "builder_icon",
+   "name": "crown"
+  },
+  {
+   "id": "bi.trophy",
+   "type": "builder_icon",
+   "name": "trophy"
+  },
+  {
+   "id": "bi.star",
+   "type": "builder_icon",
+   "name": "star"
+  },
+  {
+   "id": "bi.circle-star",
+   "type": "builder_icon",
+   "name": "circle-star"
+  },
+  {
+   "id": "bi.bullet-flying",
+   "type": "builder_icon",
+   "name": "bullet-flying"
+  },
+  {
+   "id": "bi.rosette-seven-point",
+   "type": "builder_icon",
+   "name": "rosette-seven-point"
+  },
+  {
+   "id": "bi.rosette-ten-point",
+   "type": "builder_icon",
+   "name": "rosette-ten-point"
+  },
+  {
+   "id": "bi.diamond",
+   "type": "builder_icon",
+   "name": "diamond"
+  },
+  {
+   "id": "bi.diamond-simplified",
+   "type": "builder_icon",
+   "name": "diamond-simplified"
+  },
+  {
+   "id": "bi.robux",
+   "type": "builder_icon",
+   "name": "robux"
+  },
+  {
+   "id": "bi.premium",
+   "type": "builder_icon",
+   "name": "premium"
+  },
+  {
+   "id": "bi.gift-box",
+   "type": "builder_icon",
+   "name": "gift-box"
+  },
+  {
+   "id": "bi.gift-card",
+   "type": "builder_icon",
+   "name": "gift-card"
+  },
+  {
+   "id": "bi.wallet",
+   "type": "builder_icon",
+   "name": "wallet"
+  },
+  {
+   "id": "bi.shopping-basket",
+   "type": "builder_icon",
+   "name": "shopping-basket"
+  },
+  {
+   "id": "bi.shopping-basket-check",
+   "type": "builder_icon",
+   "name": "shopping-basket-check"
+  },
+  {
+   "id": "bi.shopping-cart",
+   "type": "builder_icon",
+   "name": "shopping-cart"
+  },
+  {
+   "id": "bi.building-store",
+   "type": "builder_icon",
+   "name": "building-store"
+  },
+  {
+   "id": "bi.tag-sparkle",
+   "type": "builder_icon",
+   "name": "tag-sparkle"
+  },
+  {
+   "id": "bi.tag-sparkle-arrow-up",
+   "type": "builder_icon",
+   "name": "tag-sparkle-arrow-up"
+  },
+  {
+   "id": "bi.envelope",
+   "type": "builder_icon",
+   "name": "envelope"
+  },
+  {
+   "id": "bi.megaphone",
+   "type": "builder_icon",
+   "name": "megaphone"
+  },
+  {
+   "id": "bi.speech-bubble-round",
+   "type": "builder_icon",
+   "name": "speech-bubble-round"
+  },
+  {
+   "id": "bi.speech-bubble-exclamation",
+   "type": "builder_icon",
+   "name": "speech-bubble-exclamation"
+  },
+  {
+   "id": "bi.two-people-speech-bubble",
+   "type": "builder_icon",
+   "name": "two-people-speech-bubble"
+  },
+  {
+   "id": "bi.at-sign",
+   "type": "builder_icon",
+   "name": "at-sign"
+  },
+  {
+   "id": "bi.hashtag",
+   "type": "builder_icon",
+   "name": "hashtag"
+  },
+  {
+   "id": "bi.paper-airplane",
+   "type": "builder_icon",
+   "name": "paper-airplane"
+  },
+  {
+   "id": "bi.chain-link",
+   "type": "builder_icon",
+   "name": "chain-link"
+  },
+  {
+   "id": "bi.magnifying-glass",
+   "type": "builder_icon",
+   "name": "magnifying-glass"
+  },
+  {
+   "id": "bi.book-closed",
+   "type": "builder_icon",
+   "name": "book-closed"
+  },
+  {
+   "id": "bi.book-open",
+   "type": "builder_icon",
+   "name": "book-open"
+  },
+  {
+   "id": "bi.page",
+   "type": "builder_icon",
+   "name": "page"
+  },
+  {
+   "id": "bi.list-bulleted",
+   "type": "builder_icon",
+   "name": "list-bulleted"
+  },
+  {
+   "id": "bi.list-numbered",
+   "type": "builder_icon",
+   "name": "list-numbered"
+  },
+  {
+   "id": "bi.calendar",
+   "type": "builder_icon",
+   "name": "calendar"
+  },
+  {
+   "id": "bi.calendar-plus",
+   "type": "builder_icon",
+   "name": "calendar-plus"
+  },
+  {
+   "id": "bi.calendar-star",
+   "type": "builder_icon",
+   "name": "calendar-star"
+  },
+  {
+   "id": "bi.chart-line",
+   "type": "builder_icon",
+   "name": "chart-line"
+  },
+  {
+   "id": "bi.chart-pie",
+   "type": "builder_icon",
+   "name": "chart-pie"
+  },
+  {
+   "id": "bi.square-bar-graph",
+   "type": "builder_icon",
+   "name": "square-bar-graph"
+  },
+  {
+   "id": "bi.clipboard-pencil",
+   "type": "builder_icon",
+   "name": "clipboard-pencil"
+  },
+  {
+   "id": "bi.document-list-heart",
+   "type": "builder_icon",
+   "name": "document-list-heart"
+  },
+  {
+   "id": "bi.grid",
+   "type": "builder_icon",
+   "name": "grid"
+  },
+  {
+   "id": "bi.three-sliders-horizontal",
+   "type": "builder_icon",
+   "name": "three-sliders-horizontal"
+  },
+  {
+   "id": "bi.folder",
+   "type": "builder_icon",
+   "name": "folder"
+  },
+  {
+   "id": "bi.image",
+   "type": "builder_icon",
+   "name": "image"
+  },
+  {
+   "id": "bi.image-stacked",
+   "type": "builder_icon",
+   "name": "image-stacked"
+  },
+  {
+   "id": "bi.person",
+   "type": "builder_icon",
+   "name": "person"
+  },
+  {
+   "id": "bi.person-plus",
+   "type": "builder_icon",
+   "name": "person-plus"
+  },
+  {
+   "id": "bi.person-check",
+   "type": "builder_icon",
+   "name": "person-check"
+  },
+  {
+   "id": "bi.person-trash-can",
+   "type": "builder_icon",
+   "name": "person-trash-can"
+  },
+  {
+   "id": "bi.two-people",
+   "type": "builder_icon",
+   "name": "two-people"
+  },
+  {
+   "id": "bi.three-people",
+   "type": "builder_icon",
+   "name": "three-people"
+  },
+  {
+   "id": "bi.location-pin",
+   "type": "builder_icon",
+   "name": "location-pin"
+  },
+  {
+   "id": "bi.location-pin-map",
+   "type": "builder_icon",
+   "name": "location-pin-map"
+  },
+  {
+   "id": "bi.speaker",
+   "type": "builder_icon",
+   "name": "speaker"
+  },
+  {
+   "id": "bi.speaker-slash",
+   "type": "builder_icon",
+   "name": "speaker-slash"
+  },
+  {
+   "id": "bi.microphone",
+   "type": "builder_icon",
+   "name": "microphone"
+  },
+  {
+   "id": "bi.microphone-slash",
+   "type": "builder_icon",
+   "name": "microphone-slash"
+  },
+  {
+   "id": "bi.music-note",
+   "type": "builder_icon",
+   "name": "music-note"
+  },
+  {
+   "id": "bi.headphones",
+   "type": "builder_icon",
+   "name": "headphones"
+  },
+  {
+   "id": "bi.studio",
+   "type": "builder_icon",
+   "name": "studio"
+  },
+  {
+   "id": "bi.code",
+   "type": "builder_icon",
+   "name": "code"
+  },
+  {
+   "id": "bi.speedometer",
+   "type": "builder_icon",
+   "name": "speedometer"
+  },
+  {
+   "id": "bi.lab-beaker",
+   "type": "builder_icon",
+   "name": "lab-beaker"
+  },
+  {
+   "id": "bi.moon",
+   "type": "builder_icon",
+   "name": "moon"
+  },
+  {
+   "id": "bi.sun",
+   "type": "builder_icon",
+   "name": "sun"
+  },
+  {
+   "id": "bi.cloud",
+   "type": "builder_icon",
+   "name": "cloud"
+  },
+  {
+   "id": "bi.cloud-arrow-down",
+   "type": "builder_icon",
+   "name": "cloud-arrow-down"
+  },
+  {
+   "id": "bi.globe-detailed",
+   "type": "builder_icon",
+   "name": "globe-detailed"
+  },
+  {
+   "id": "bi.globe-simplified",
+   "type": "builder_icon",
+   "name": "globe-simplified"
+  },
+  {
+   "id": "bi.compass",
+   "type": "builder_icon",
+   "name": "compass"
+  },
+  {
+   "id": "bi.house",
+   "type": "builder_icon",
+   "name": "house"
+  },
+  {
+   "id": "bi.verified-check",
+   "type": "builder_icon",
+   "name": "verified-check"
+  },
+  {
+   "id": "bi.verified-mono",
+   "type": "builder_icon",
+   "name": "verified-mono"
+  },
+  {
+   "id": "bi.dual-arrows-horizontal",
+   "type": "builder_icon",
+   "name": "dual-arrows-horizontal"
+  },
+  {
+   "id": "bi.dual-arrows-vertical",
+   "type": "builder_icon",
+   "name": "dual-arrows-vertical"
+  },
+  {
+   "id": "bi.dual-arrows-to-corners",
+   "type": "builder_icon",
+   "name": "dual-arrows-to-corners"
+  },
+  {
+   "id": "tw.crossed-swords",
+   "type": "twemoji_color",
+   "codepoint": "0x2694",
+   "name": "crossed-swords"
+  },
+  {
+   "id": "tw.gear",
+   "type": "twemoji_color",
+   "codepoint": "0x2699",
+   "name": "gear-color"
+  },
+  {
+   "id": "tw.lightning",
+   "type": "twemoji_color",
+   "codepoint": "0x26A1",
+   "name": "lightning-color"
+  },
+  {
+   "id": "tw.heart-red",
+   "type": "twemoji_color",
+   "codepoint": "0x2764",
+   "name": "heart-red"
+  },
+  {
+   "id": "tw.pause",
+   "type": "twemoji_color",
+   "codepoint": "0x23F8",
+   "name": "pause-color"
+  },
+  {
+   "id": "tw.crown-color",
+   "type": "twemoji_color",
+   "codepoint": "0x1F451",
+   "name": "crown-color"
+  },
+  {
+   "id": "tw.fire",
+   "type": "twemoji_color",
+   "codepoint": "0x1F525",
+   "name": "fire-emoji"
+  },
+  {
+   "id": "tw.party",
+   "type": "twemoji_color",
+   "codepoint": "0x1F389",
+   "name": "party-popper"
+  },
+  {
+   "id": "tw.grinning",
+   "type": "twemoji_color",
+   "codepoint": "0x1F600",
+   "name": "grinning-face"
+  },
+  {
+   "id": "tw.ringed-planet",
+   "type": "twemoji_color",
+   "codepoint": "0x1FA90",
+   "name": "ringed-planet"
+  },
+  {
+   "id": "tw.star-yellow",
+   "type": "twemoji_color",
+   "codepoint": "0x2B50",
+   "name": "star-yellow"
+  },
+  {
+   "id": "tw.sparkles",
+   "type": "twemoji_color",
+   "codepoint": "0x2728",
+   "name": "sparkles"
+  },
+  {
+   "id": "tw.heavy-eight-pointed-star",
+   "type": "twemoji_color",
+   "codepoint": "0x2734",
+   "name": "eight-point-star"
+  },
+  {
+   "id": "tw.heavy-check",
+   "type": "twemoji_color",
+   "codepoint": "0x2714",
+   "name": "heavy-check"
+  },
+  {
+   "id": "tw.heavy-x",
+   "type": "twemoji_color",
+   "codepoint": "0x2716",
+   "name": "heavy-x"
+  },
+  {
+   "id": "tw.cross-mark",
+   "type": "twemoji_color",
+   "codepoint": "0x274C",
+   "name": "cross-mark"
+  },
+  {
+   "id": "tw.white-check",
+   "type": "twemoji_color",
+   "codepoint": "0x2705",
+   "name": "green-check-box"
+  },
+  {
+   "id": "tw.warning",
+   "type": "twemoji_color",
+   "codepoint": "0x26A0",
+   "name": "warning-triangle"
+  },
+  {
+   "id": "rbx.verified",
+   "type": "twemoji_color",
+   "codepoint": "0xE000",
+   "name": "roblox-verified"
+  },
+  {
+   "id": "rbx.premium",
+   "type": "bmp_font_glyph",
+   "codepoint": "0xE001",
+   "name": "roblox-premium"
+  },
+  {
+   "id": "rbx.robux",
+   "type": "bmp_font_glyph",
+   "codepoint": "0xE002",
+   "name": "roblox-robux"
+  },
+  {
+   "id": "bmp.star-filled-2605",
+   "type": "bmp_font_glyph",
+   "codepoint": "0x2605",
+   "name": "star-filled-bmp"
+  },
+  {
+   "id": "bmp.check-light",
+   "type": "bmp_font_glyph",
+   "codepoint": "0x2713",
+   "name": "check-light"
+  },
+  {
+   "id": "bmp.heart-bmp",
+   "type": "bmp_font_glyph",
+   "codepoint": "0x2665",
+   "name": "card-heart"
+  },
+  {
+   "id": "bmp.circle-filled",
+   "type": "bmp_font_glyph",
+   "codepoint": "0x25CF",
+   "name": "circle-filled-bmp"
+  },
+  {
+   "id": "bmp.circle-hollow",
+   "type": "bmp_font_glyph",
+   "codepoint": "0x25CB",
+   "name": "circle-hollow"
+  },
+  {
+   "id": "bmp.square-filled",
+   "type": "bmp_font_glyph",
+   "codepoint": "0x25A0",
+   "name": "square-filled"
+  },
+  {
+   "id": "bmp.square-hollow",
+   "type": "bmp_font_glyph",
+   "codepoint": "0x25A1",
+   "name": "square-hollow"
+  },
+  {
+   "id": "bmp.diamond-bmp",
+   "type": "bmp_font_glyph",
+   "codepoint": "0x25C6",
+   "name": "diamond-bmp"
+  },
+  {
+   "id": "bmp.triangle-right",
+   "type": "bmp_font_glyph",
+   "codepoint": "0x25B6",
+   "name": "triangle-right"
+  },
+  {
+   "id": "bmp.triangle-down",
+   "type": "bmp_font_glyph",
+   "codepoint": "0x25BC",
+   "name": "triangle-down"
+  },
+  {
+   "id": "bmp.arrow-left",
+   "type": "bmp_font_glyph",
+   "codepoint": "0x2190",
+   "name": "arrow-left-bmp"
+  },
+  {
+   "id": "bmp.arrow-right",
+   "type": "bmp_font_glyph",
+   "codepoint": "0x2192",
+   "name": "arrow-right-bmp"
+  },
+  {
+   "id": "bmp.arrow-up",
+   "type": "bmp_font_glyph",
+   "codepoint": "0x2191",
+   "name": "arrow-up-bmp"
+  },
+  {
+   "id": "bmp.arrow-down",
+   "type": "bmp_font_glyph",
+   "codepoint": "0x2193",
+   "name": "arrow-down-bmp"
+  },
+  {
+   "id": "bmp.double-arrow-left",
+   "type": "bmp_font_glyph",
+   "codepoint": "0x21D0",
+   "name": "double-arrow-left"
+  },
+  {
+   "id": "bmp.hollow-arrow-left",
+   "type": "bmp_font_glyph",
+   "codepoint": "0x21E6",
+   "name": "hollow-arrow-left"
+  },
+  {
+   "id": "bmp.dingbat-arrow-right",
+   "type": "bmp_font_glyph",
+   "codepoint": "0x27A1",
+   "name": "dingbat-arrow-right"
+  },
+  {
+   "id": "bmp.bold-arrow-left",
+   "type": "bmp_font_glyph",
+   "codepoint": "0x2B05",
+   "name": "bold-arrow-left"
+  },
+  {
+   "id": "bmp.bold-arrow-up",
+   "type": "bmp_font_glyph",
+   "codepoint": "0x2B06",
+   "name": "bold-arrow-up"
+  },
+  {
+   "id": "bmp.bold-arrow-down",
+   "type": "bmp_font_glyph",
+   "codepoint": "0x2B07",
+   "name": "bold-arrow-down"
+  },
+  {
+   "id": "bmp.euro",
+   "type": "bmp_font_glyph",
+   "codepoint": "0x20AC",
+   "name": "euro"
+  },
+  {
+   "id": "bmp.pound",
+   "type": "bmp_font_glyph",
+   "codepoint": "0x00A3",
+   "name": "pound"
+  },
+  {
+   "id": "bmp.yen",
+   "type": "bmp_font_glyph",
+   "codepoint": "0x00A5",
+   "name": "yen"
+  },
+  {
+   "id": "bmp.cent",
+   "type": "bmp_font_glyph",
+   "codepoint": "0x00A2",
+   "name": "cent"
+  },
+  {
+   "id": "bmp.ruble",
+   "type": "bmp_font_glyph",
+   "codepoint": "0x20BD",
+   "name": "ruble"
+  },
+  {
+   "id": "bmp.tm",
+   "type": "bmp_font_glyph",
+   "codepoint": "0x2122",
+   "name": "trademark"
+  },
+  {
+   "id": "bmp.numero",
+   "type": "bmp_font_glyph",
+   "codepoint": "0x2116",
+   "name": "numero"
+  },
+  {
+   "id": "bmp.copyright",
+   "type": "bmp_font_glyph",
+   "codepoint": "0x00A9",
+   "name": "copyright"
+  },
+  {
+   "id": "bmp.registered",
+   "type": "bmp_font_glyph",
+   "codepoint": "0x00AE",
+   "name": "registered"
+  },
+  {
+   "id": "bmp.infinity",
+   "type": "bmp_font_glyph",
+   "codepoint": "0x221E",
+   "name": "infinity"
+  },
+  {
+   "id": "bmp.not-equal",
+   "type": "bmp_font_glyph",
+   "codepoint": "0x2260",
+   "name": "not-equal"
+  },
+  {
+   "id": "bmp.command",
+   "type": "bmp_font_glyph",
+   "codepoint": "0x2318",
+   "name": "command-key"
+  },
+  {
+   "id": "bmp.spade",
+   "type": "bmp_font_glyph",
+   "codepoint": "0x2660",
+   "name": "spade-suit"
+  },
+  {
+   "id": "bmp.club",
+   "type": "bmp_font_glyph",
+   "codepoint": "0x2663",
+   "name": "club-suit"
+  },
+  {
+   "id": "bmp.diamond-suit",
+   "type": "bmp_font_glyph",
+   "codepoint": "0x2666",
+   "name": "diamond-suit"
+  },
+  {
+   "id": "bmp.music-note-bmp",
+   "type": "bmp_font_glyph",
+   "codepoint": "0x266A",
+   "name": "music-note-bmp"
+  },
+  {
+   "id": "bmp.female",
+   "type": "bmp_font_glyph",
+   "codepoint": "0x2640",
+   "name": "female-symbol"
+  },
+  {
+   "id": "bmp.male",
+   "type": "bmp_font_glyph",
+   "codepoint": "0x2642",
+   "name": "male-symbol"
+  },
+  {
+   "id": "bmp.checked-box",
+   "type": "bmp_font_glyph",
+   "codepoint": "0x2611",
+   "name": "checked-box"
+  },
+  {
+   "id": "bmp.info-i",
+   "type": "bmp_font_glyph",
+   "codepoint": "0x2139",
+   "name": "info-i"
+  },
+  {
+   "id": "bmp.box-horiz",
+   "type": "bmp_font_glyph",
+   "codepoint": "0x2500",
+   "name": "box-horizontal"
+  },
+  {
+   "id": "bmp.box-vert",
+   "type": "bmp_font_glyph",
+   "codepoint": "0x2502",
+   "name": "box-vertical"
+  },
+  {
+   "id": "bmp.box-tl",
+   "type": "bmp_font_glyph",
+   "codepoint": "0x250C",
+   "name": "box-top-left"
+  },
+  {
+   "id": "bmp.block-full",
+   "type": "bmp_font_glyph",
+   "codepoint": "0x2588",
+   "name": "block-full"
+  },
+  {
+   "id": "bmp.block-light",
+   "type": "bmp_font_glyph",
+   "codepoint": "0x2591",
+   "name": "block-light-shade"
+  },
+  {
+   "id": "bmp.block-medium",
+   "type": "bmp_font_glyph",
+   "codepoint": "0x2592",
+   "name": "block-medium-shade"
+  },
+  {
+   "id": "bmp.block-dense",
+   "type": "bmp_font_glyph",
+   "codepoint": "0x2593",
+   "name": "block-dense-shade"
+  },
+  {
+   "id": "tofu.emoji13-tear",
+   "type": "tofu",
+   "codepoint": "0x1F972",
+   "name": "smiling-face-with-tear",
+   "alternatives": [
+    "bi.thumb-down",
+    "tw.grinning"
+   ]
+  },
+  {
+   "id": "tofu.emoji13-feather",
+   "type": "tofu",
+   "codepoint": "0x1FAB6",
+   "name": "feather-emoji",
+   "alternatives": [
+    "bi.flame"
+   ]
+  },
+  {
+   "id": "tofu.emoji14-melting",
+   "type": "tofu",
+   "codepoint": "0x1FAE0",
+   "name": "melting-face",
+   "alternatives": [
+    "tw.grinning"
+   ]
+  },
+  {
+   "id": "tofu.x-light",
+   "type": "tofu",
+   "codepoint": "0x2715",
+   "name": "multiplication-x",
+   "alternatives": [
+    "bi.x",
+    "bi.x-small",
+    "tw.heavy-x",
+    "tw.cross-mark"
+   ]
+  },
+  {
+   "id": "tofu.heavy-4-star",
+   "type": "tofu",
+   "codepoint": "0x2726",
+   "name": "heavy-four-pointed-star",
+   "alternatives": [
+    "bi.star",
+    "bi.diamond",
+    "tw.sparkles",
+    "bmp.star-filled-2605"
+   ]
+  },
+  {
+   "id": "tofu.bitcoin",
+   "type": "tofu",
+   "codepoint": "0x20BF",
+   "name": "bitcoin",
+   "alternatives": [
+    "bi.diamond",
+    "bi.wallet"
+   ]
+  }
+ ],
+ "recommendedDefaults": {
+  "close-button": "bi.x",
+  "close-small": "bi.x-small",
+  "close-destructive": "bi.circle-x",
+  "confirm": "bi.check",
+  "confirm-large": "bi.check-large",
+  "delete": "bi.trash-can",
+  "edit": "bi.pencil",
+  "settings": "bi.gear",
+  "hamburger-menu": "bi.three-bars-horizontal",
+  "more-actions": "bi.three-dots-vertical",
+  "back": "bi.chevron-small-left",
+  "forward": "bi.chevron-small-right",
+  "expand": "bi.chevron-small-down",
+  "collapse": "bi.chevron-small-up",
+  "search": "bi.magnifying-glass",
+  "filter": "bi.three-sliders-horizontal",
+  "grid-view": "bi.grid",
+  "locked": "bi.lock-closed",
+  "warning": "bi.triangle-exclamation",
+  "help": "bi.circle-question",
+  "info": "bi.circle-i",
+  "visible": "bi.eye",
+  "hidden": "bi.eye-slash",
+  "track": "bi.pin",
+  "untrack": "bi.pin-slash",
+  "reroll": "bi.arrow-rotate-right",
+  "in-progress-spin": "bi.arrow-spin-clockwise",
+  "play": "bi.play-large",
+  "pause": "bi.pause-large",
+  "stop": "bi.stop-small",
+  "skip-next": "bi.skip-next-small",
+  "attack": "bi.sword",
+  "armor": "bi.shield-check",
+  "lives": "bi.heart",
+  "magic": "bi.lightning-bolt",
+  "target-mode": "bi.crosshairs",
+  "rating": "bi.star",
+  "achievement": "bi.trophy",
+  "leader": "bi.crown",
+  "gems": "bi.diamond",
+  "daily-reward": "bi.calendar",
+  "gift": "bi.gift-box",
+  "codex": "bi.book-open",
+  "mail": "bi.envelope",
+  "invite-friend": "bi.person-plus",
+  "kick-player": "bi.person-trash-can",
+  "shop": "bi.building-store",
+  "chat": "bi.speech-bubble-round",
+  "time": "bi.clock",
+  "notification": "bi.bell",
+  "mute-notification": "bi.bell-slash",
+  "sound-on": "bi.speaker",
+  "sound-off": "bi.speaker-slash",
+  "like": "bi.thumb-up",
+  "dislike": "bi.thumb-down",
+  "_color_alternatives": {
+   "_comment": "When color rendering is desired (cannot be tinted by code), use these Twemoji entries instead",
+   "swords-color": "tw.crossed-swords",
+   "gear-color": "tw.gear",
+   "lightning-color": "tw.lightning",
+   "heart-red-color": "tw.heart-red",
+   "pause-color": "tw.pause",
+   "fire-color": "tw.fire",
+   "crown-color": "tw.crown-color",
+   "star-yellow-color": "tw.star-yellow",
+   "sparkles": "tw.sparkles",
+   "warning-color": "tw.warning",
+   "cross-mark-color": "tw.cross-mark",
+   "white-check-color": "tw.white-check"
+  }
+ }
+}

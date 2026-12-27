@@ -1,0 +1,37 @@
+# Code: bricks for a first game
+
+Small pieces that work together, each in a folder of its own, each with a test. MIT licence: copy them, also into a game that earns money.
+
+**Begin with [starter-place](starter-place/README.md).** In ten steps it takes you from an empty computer to a game that runs in Studio, and it already uses three of the bricks.
+
+| Folder | What it is for |
+|---|---|
+| [starter-place](starter-place/README.md) | the game you copy and change |
+| [ui-kit](ui-kit/README.md) | screens, buttons, counters, pop-ups for every device |
+| [saves](saves/README.md) | keeps what players have |
+| [live-numbers](live-numbers/README.md) | change prices and switches while the game runs |
+| [game-basics](game-basics/README.md) | what every game needs: leaderstats, settings, calls, Robux, rewards, top 10, messages, sound, start and end |
+| [random-draws](random-draws/README.md) | boxes with honest chances |
+| [shapes](shapes/README.md) | low-poly trees and houses made by a script |
+| [crowds](crowds/README.md) | many moving figures at once |
+| [tests](tests/README.md) | a stand-in for Roblox: play the game in a terminal |
+
+| File | What it is |
+|---|---|
+| `check.sh` | runs all tests, examples, type checks and builds |
+| `rokit.toml` | the tools and their versions, for `rokit install` |
+
+## Is everything still fine?
+
+```
+bash check.sh            # all, one line for each
+bash check.sh saves      # only what has this word in its name
+```
+
+It needs the tools (`rokit install`), and the internet the first time: it fetches the list of Roblox's own types. On Windows run it in Git Bash. When a line says `FAIL`, open the file it names.
+
+## How the bricks are made
+- Each one stands alone. Take `src`, leave the rest.
+- Sums and rules are apart from Roblox, so a terminal can test them.
+- The first lines of each file say how to use it. Read those before the code.
+- What has been proven is proven **without Studio**. Look at everything once in Studio, on the smallest phone it offers, before you publish.

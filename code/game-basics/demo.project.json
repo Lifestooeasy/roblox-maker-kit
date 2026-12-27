@@ -1,0 +1,38 @@
+{
+  "name": "game-basics-demo",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedFirst": { "Loading": { "$path": "src/first/Loading.client.luau" } },
+    "ReplicatedStorage": {
+      "kit": { "$path": "../ui-kit/src" },
+      "shared": { "$path": "src/shared" },
+      "CallList": { "$path": "demo/Calls.luau" }
+    },
+    "ServerScriptService": {
+      "saves": { "$path": "../saves/src" },
+      "server": { "$path": "src/server" },
+      "Main": { "$path": "demo/Main.server.luau" },
+      "Goods": { "$path": "demo/Goods.luau" }
+    },
+    "StarterPlayer": {
+      "StarterPlayerScripts": {
+        "client": { "$path": "src/client" },
+        "Main": { "$path": "demo/Main.client.luau" }
+      }
+    },
+    "Workspace": {
+      "Floor": {
+        "$className": "Part",
+        "$properties": { "Anchored": true, "Size": [200, 4, 200], "CFrame": { "CFrame": { "position": [0, -2, 0], "orientation": [[1, 0, 0], [0, 1, 0], [0, 0, 1]] } }, "Color": [0.42, 0.74, 0.38], "Material": "SmoothPlastic" }
+      },
+      "Goal": {
+        "$className": "Part",
+        "$properties": { "Anchored": true, "Size": [6, 1, 6], "CFrame": { "CFrame": { "position": [40, 0.5, 0], "orientation": [[1, 0, 0], [0, 1, 0], [0, 0, 1]] } }, "Color": [1, 0.84, 0.35], "Material": "SmoothPlastic" }
+      },
+      "Spawn": {
+        "$className": "SpawnLocation",
+        "$properties": { "Anchored": true, "Size": [10, 1, 10], "CFrame": { "CFrame": { "position": [0, 0.5, 0], "orientation": [[1, 0, 0], [0, 1, 0], [0, 0, 1]] } }, "Material": "SmoothPlastic" }
+      }
+    }
+  }
+}

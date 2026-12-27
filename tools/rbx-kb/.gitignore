@@ -1,0 +1,5 @@
+sources/
+.rbxkb/
+__pycache__/
+*.pyc
+catalogue/
