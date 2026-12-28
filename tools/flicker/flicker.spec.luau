@@ -1,0 +1,66 @@
+-- lune run flicker.spec     (from this folder)
+local T = require("../../code/tests/harness")
+local Fight = require("./fight")
+local rbx = require("@lune/roblox")
+local process = require("@lune/process")
+local V, C, CF = rbx.Vector3, rbx.Color3, rbx.CFrame
+
+local function part(name: string, size: any, at: any, colour: any, parent: any?): any
+	local p = rbx.Instance.new("Part")
+	p.Name, p.Size, p.CFrame, p.Color, p.Parent = name, size, at, colour, parent
+	return p
+end
+local red, green, blue = C.new(1, 0, 0), C.new(0, 1, 0), C.new(0, 0, 1)
+local function lawn(): any
+	return part("Lawn", V.new(40, 1, 40), CF.new(0, 0, 0), green)
+end
+
+T.it("a sheet sunk into the lawn with the same top is found", function()
+	local found = Fight.find({ lawn(), part("Path", V.new(4, 1, 20), CF.new(0, 0, 0), red) })
+	T.eq(#found, 1)
+	T.near(found[1].area, 80, 0.01)
+end)
+T.it("clearly higher, same colour, or only side by side: nothing", function()
+	T.eq(#Fight.find({ lawn(), part("Path", V.new(4, 1, 20), CF.new(0, 0.2, 0), red) }), 0)
+	T.eq(#Fight.find({ lawn(), part("Same", V.new(4, 1, 20), CF.new(0, 0, 0), green) }), 0)
+	T.eq(#Fight.find({ lawn(), part("Beside", V.new(4, 1, 4), CF.new(22, 0, 0), red) }), 0)
+	T.eq(#Fight.find({ lawn(), part("OnIt", V.new(4, 1, 4), CF.new(0, 1, 0), red) }), 0)
+end)
+T.it("turned parts are measured as they lie", function()
+	local found = Fight.find({ lawn(), part("Path", V.new(2, 1, 10), CF.new(0, 0, 0) * CF.Angles(0, math.rad(45), 0), red) })
+	T.eq(#found, 1)
+	T.near(found[1].area, 20, 0.01)
+end)
+T.it("what something else covers does not flicker", function()
+	local house = part("House", V.new(30, 6, 30), CF.new(0, 3.4, 0), blue)
+	T.eq(#Fight.find({ lawn(), part("Path", V.new(4, 1, 20), CF.new(0, 0, 0), red), house }), 0)
+end)
+T.it("two neighbouring pieces of land that overlap", function()
+	local world = rbx.Instance.new("DataModel"):GetService("Workspace")
+	local one, two = rbx.Instance.new("Model"), rbx.Instance.new("Model")
+	one.Parent, two.Parent = world, world
+	local a = part("Ground", V.new(20, 2, 20), CF.new(0, 0, 0), green, one)
+	local b = part("Ground", V.new(20, 2, 20), CF.new(19, 0, 0), C.new(0.3, 0.8, 0.2), two)
+	local found = Fight.find({ a, b })
+	T.ok(found[1] and found[1].between, "not seen")
+end)
+T.it("mending lifts one face and nothing else moves", function()
+	local ground, path = lawn(), part("Path", V.new(4, 1, 20), CF.new(0, 0, 0), red)
+	local lifted, left = Fight.mend({ ground, path })
+	T.eq(#left, 0)
+	T.ok(lifted >= 1)
+	T.eq(ground.Size.Y, 1)
+	T.near(path.CFrame.Position.Y + path.Size.Y / 2, 0.59, 0.001)
+	T.near(path.CFrame.Position.Y - path.Size.Y / 2, -0.5, 0.001)
+end)
+T.it("undersides are left alone unless asked for", function()
+	local parts = { lawn(), part("Path", V.new(4, 1, 20), CF.new(0, 0, 0), red) }
+	T.eq(#Fight.find(parts, { below = true }), 2)
+end)
+T.it("a wrong distance is refused", function()
+	T.breaks(function()
+		Fight.find({}, { seen = 99 })
+	end)
+end)
+
+process.exit(if T.finish() > 0 then 1 else 0)

@@ -1,0 +1,85 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review</title>
+<style>
+:root{--bg:#f4f5f8;--card:#fff;--ink:#1c2030;--soft:#687086;--line:#d9dde8;--mark:#2563eb}
+@media (prefers-color-scheme:dark){:root{--bg:#15171f;--card:#1f2230;--ink:#eceef5;--soft:#a3aac0;--line:#353a4d;--mark:#6d9bff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 system-ui,sans-serif;padding:16px 16px 110px}
+main{max-width:720px;margin:0 auto}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0}
+h1{font-size:24px} h2{font-size:18px;margin:0 0 4px} p{margin:4px 0;color:var(--soft)}
+.media{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0} figure{margin:0;flex:1 1 220px} figcaption{color:var(--soft);font-size:14px}
+img,video{max-width:100%;width:100%;border-radius:8px;display:block}
+.options{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+button{font:inherit;color:inherit;background:none;border:2px solid var(--line);border-radius:10px;padding:10px 14px;min-height:44px;cursor:pointer}
+button.on{border-color:var(--mark);background:var(--mark);color:#fff}
+small{opacity:.75}
+textarea{width:100%;min-height:64px;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px}
+.shots{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px} .shots img{width:90px}
+footer{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding:12px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap;align-items:center}
+</style>
+<main id="main"></main>
+<footer><button id="picks">Take your picks for the open ones</button><button id="send" class="on">Send</button><span id="said"></span></footer>
+<script>
+const main = document.getElementById('main'), said = document.getElementById('said');
+let answers = {}, questions = [], timer;
+const el = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids.filter(Boolean)); return e; };
+
+async function post(route) {
+  const r = await fetch(route, {method: 'POST', body: JSON.stringify({answers})});
+  if (!r.ok) throw new Error(r.status);
+}
+function changed(id, patch) {
+  // by: "owner" = answered themselves; "pick" = took the recommendation
+  answers[id] = {by: 'owner', ...answers[id], ...patch, at: Date.now()};
+  said.textContent = 'saving...';
+  clearTimeout(timer);
+  timer = setTimeout(() => post('/autosave').then(() => said.textContent = 'saved', () => said.textContent = 'NOT saved: is the server running?'), 600);
+}
+async function shot(id, file, redraw) {
+  if (!file || !file.type.startsWith('image/')) return;
+  const r = await fetch('/shot?card=' + id, {method: 'POST', body: file});
+  if (!r.ok) { said.textContent = 'that picture was not taken (png, jpg or webp, under 15 MB)'; return; }
+  changed(id, {shots: [...(answers[id]?.shots || []), (await r.json()).path]});
+  redraw();
+}
+function card(q) {
+  const box = el('section');
+  const draw = () => {
+    const a = answers[q.id] || {};
+    const media = el('div', {className: 'media'}, ...(q.media || []).map(m => el('figure', {},
+      /\.(mp4|webm)$/.test(m.file) ? el('video', {src: m.file, autoplay: true, loop: true, muted: true, playsInline: true}) : el('img', {src: m.file, alt: m.caption}),
+      el('figcaption', {textContent: m.caption}))));
+    const options = el('div', {className: 'options'}, ...(q.options || []).map(o => {
+      const b = el('button', {className: a.choice === o ? 'on' : '', onclick: () => { changed(q.id, {choice: a.choice === o ? null : o, by: 'owner'}); draw(); }}, o);
+      if (q.pick === o) b.append(el('small', {textContent: '  (my pick)'}));
+      return b;
+    }));
+    const note = el('textarea', {placeholder: 'Your words (paste a screenshot here too)', value: a.note || ''});
+    note.oninput = () => changed(q.id, {note: note.value});
+    note.onpaste = e => { const f = e.clipboardData.files[0]; if (f) { e.preventDefault(); shot(q.id, f, draw); } };
+    const pick = el('input', {type: 'file', accept: 'image/png,image/jpeg,image/webp', onchange: () => shot(q.id, pick.files[0], draw)});
+    const shots = el('div', {className: 'shots'}, pick, a.shots?.length ? el('p', {textContent: a.shots.length + ' screenshot(s) added'}) : null);
+    box.replaceChildren(el('h2', {textContent: q.ask}), q.why ? el('p', {textContent: q.why}) : '', media, options, note, shots);
+  };
+  draw();
+  box.redraw = draw;
+  return box;
+}
+(async () => {
+  const data = await (await fetch('questions.json')).json();
+  answers = await (await fetch('/state')).json();
+  questions = data.questions;
+  document.title = data.title;
+  const cards = questions.map(card);
+  main.append(el('h1', {textContent: data.title}), el('p', {textContent: data.intro || ''}), ...cards);
+  document.getElementById('picks').onclick = () => {
+    for (const q of questions) if (q.pick && !answers[q.id]?.choice) changed(q.id, {choice: q.pick, by: 'pick'});
+    cards.forEach(c => c.redraw());
+  };
+  document.getElementById('send').onclick = () => post('/answers').then(
+    () => said.textContent = 'Sent. Thank you.', () => said.textContent = 'NOT sent: is the server running?');
+})();
+</script>

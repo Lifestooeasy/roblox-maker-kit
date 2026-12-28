@@ -1,0 +1,41 @@
+{
+ "title": "My game: round 1",
+ "intro": "An example. Tap an answer, or write. Everything is saved while you type. Press Send when you are done.",
+ "questions": [
+  {
+   "id": "button-look",
+   "ask": "Which look for the main button?",
+   "why": "Round reads friendlier; square leaves more room for long words.",
+   "options": ["Round", "Square"],
+   "pick": "Round",
+   "media": [
+    {"file": "img/round.svg", "caption": "Round"},
+    {"file": "img/square.svg", "caption": "Square"}
+   ]
+  },
+  {
+   "id": "coin-move",
+   "ask": "Should the coin jump when you get one?",
+   "options": ["Yes, like this", "Smaller", "No"],
+   "pick": "Yes, like this",
+   "media": [{"file": "img/coin.svg", "caption": "The jump"}]
+  },
+  {
+   "id": "ad",
+   "about": "money",
+   "ask": "Buy a first small ad, and for how much at most?",
+   "why": "Nothing is spent unless you write an amount here.",
+   "options": ["No ad now", "Yes, I write the most below"]
+  },
+  {
+   "id": "age",
+   "about": "setting",
+   "ask": "Who may play: what did you answer in the maturity questionnaire?",
+   "why": "Only you can fill it in, on your account."
+  },
+  {
+   "id": "wishes",
+   "ask": "What annoyed you when you played? A screenshot says it fastest."
+  }
+ ]
+}
