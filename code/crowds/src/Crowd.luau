@@ -44,6 +44,7 @@ export type Person = {
 	node: number, last: number, road: number?, back: boolean, -- the point they walk to or stand at, the one before, the road they are on; back: first back onto a way
 	x0: number, z0: number, x1: number, z1: number, t0: number, t1: number, till: number, yaw: number, -- the step that is being walked
 	dx: number, dz: number, -- how far beside the middle of a way, -1 to 1
+	run: number?, high: number?, pose: any, -- so many times as fast; sitting so high; a CFrame somebody else gives them (Walkers draws it)
 }
 export type Options = {
 	ways: Ways.Ways, seed: number?,
@@ -118,7 +119,7 @@ local function walk(self: Crowd, p: Person, x: number, z: number)
 	local dx, dz = x - fromX, z - fromZ
 	local far = math.sqrt(dx * dx + dz * dz)
 	p.x0, p.z0, p.x1, p.z1, p.t0 = fromX, fromZ, x, z, now
-	p.t1 = now + far / (self.speed * (0.75 + p.mood / 200)) -- whoever is happy walks faster
+	p.t1 = now + far / (self.speed * (0.75 + p.mood / 200) * (p.run or 1)) -- whoever is happy walks faster
 	p.till = p.t1
 	if far > 0.01 then
 		p.yaw = math.atan2(-dx, -dz) -- as Roblox turns: 0 looks to -Z
@@ -491,6 +492,7 @@ local function stroll(self: Crowd, p: Person) -- anywhere, but not back where th
 	return go(self, p, edge)
 end
 local function decide(self: Crowd, p: Person)
+	p.run, p.high = nil, nil
 	if p.back or not self.ways.points[p.node] then
 		if not p.back then
 			return rescue(self, p)
@@ -715,6 +717,48 @@ function Crowd.celebrate(self: Crowd, x: number, z: number, radius: number, plac
 			end
 			if count % 4 == 1 then
 				Crowd.say(self, p, "new", place)
+			end
+		end
+	end
+	return count
+end
+
+-- SITTING AND REACTING -----------------------------------------------------------------------------------------------------------------
+-- Sits at x, z, `high` studs above the ground (a bench, a roof: see Seats.luau), facing `yaw`. After `seconds` they get up and walk on.
+function Crowd.sit(self: Crowd, p: Person, x: number, z: number, high: number, seconds: number, yaw: number?)
+	leave(self, p)
+	stand(self, p, seconds)
+	p.x0, p.z0, p.x1, p.z1 = x, z, x, z
+	p.doing, p.goal, p.node, p.road, p.back, p.high = "sit", nil, 0, nil, false, high
+	p.yaw = yaw or p.yaw
+end
+-- Something happens at x, z. how: "look" (stop and turn to it), "come" (walk up to it, a few studs short), "flee" (hurry away from it).
+-- Those who are held, sitting or indoors take no notice. They cross the ground in a straight line, then find the ways again. Returns how many.
+function Crowd.react(self: Crowd, x: number, z: number, radius: number, how: string, about: string?): number
+	local count = 0
+	for _, p in self.people do
+		local px, pz = Crowd.where(p, self.now)
+		local far = math.sqrt((px - x) ^ 2 + (pz - z) ^ 2)
+		if far <= radius and (p.doing == "walk" or p.doing == "stand") then
+			count += 1
+			local ux, uz = 0, 1
+			if far > 0.1 then
+				ux, uz = (px - x) / far, (pz - z) / far
+			end
+			if how == "look" then
+				stand(self, p, 1.5 + draw(self) * 1.5)
+				p.x0, p.z0, p.x1, p.z1 = px, pz, px, pz
+			else
+				local ring = if how == "flee" then far + 8 + draw(self) * 6 else math.min(far, 3 + draw(self) * 2)
+				p.run = if how == "flee" then 2 else 1.4
+				walk(self, p, x + ux * ring, z + uz * ring)
+				p.till = p.t1 + (if how == "come" then 2 + draw(self) * 2 else 0)
+			end
+			p.node, p.road, p.back, p.goal = 0, nil, false, nil
+			p.yaw = math.atan2(-ux, -uz)
+			p.look = p.yaw
+			if about and count % 3 == 1 then
+				Crowd.say(self, p, about)
 			end
 		end
 	end

@@ -15,7 +15,7 @@ local UserInputService = game:GetService("UserInputService")
 type Person = Crowd.Person
 
 export type Limb = { part: BasePart, at: CFrame } -- at: where it sits, seen from the ground between the feet; the front is -Z
-export type Body = { limbs: { Limb }, look: any, person: Person?, away: boolean, shown: number }
+export type Body = { limbs: { Limb }, look: any, person: Person?, away: boolean, shown: number, bare: boolean? }
 export type Eye = { CFrame: CFrame, FieldOfView: number, ViewportSize: Vector2 } -- a Camera, or a table like it
 export type Options = {
 	crowd: Crowd.Crowd, parent: Instance,
@@ -23,6 +23,7 @@ export type Options = {
 	tall: number?, -- studs (3)
 	floor: (number | (x: number, z: number) -> number)?, -- how high the ground is (0)
 	near: number?, -- studs: up to here every frame, then every second one, from four times as far every fourth (60)
+	simple: number?, -- studs: farther than this only the first limb of a body is drawn and moved (never, if not set)
 	make: ((p: Person, tall: number) -> { Limb })?, -- a body of your own, one part is enough
 	look: ((p: Person) -> any)?, -- bodies with the same look can be handed on from one person to another
 	paint: ((limbs: { Limb }, p: Person) -> ())?, -- when a body changes its owner
@@ -35,7 +36,7 @@ Walkers.SLOW, Walkers.FINE = 1 / 27, 1 / 29 -- seconds a frame: slower than this
 local AWAY = CFrame.new(0, 5000, 0) -- where bodies wait that nobody needs
 
 export type Walkers = typeof(setmetatable({} :: {
-	crowd: Crowd.Crowd, folder: Folder, most: number, now: number, tall: number, near: number,
+	crowd: Crowd.Crowd, folder: Folder, most: number, now: number, tall: number, near: number, simple: number,
 	floor: (number, number) -> number, make: (Person, number) -> { Limb }, look: (Person) -> any, paint: ({ Limb }, Person) -> (),
 	bodies: { Body }, of: { [Person]: Body }, tick: number, choice: number, mean: number, judged: number,
 	parts: { BasePart }, cframes: { CFrame }, moved: number, -- how many parts the last frame has moved
@@ -73,7 +74,7 @@ function Walkers.new(o: Options): Walkers
 	local floor: any = o.floor or 0
 	local most = o.most or 200
 	return setmetatable({
-		crowd = o.crowd, folder = folder, most = most, now = most, tall = o.tall or 3, near = o.near or 60,
+		crowd = o.crowd, folder = folder, most = most, now = most, tall = o.tall or 3, near = o.near or 60, simple = o.simple or math.huge,
 		floor = if type(floor) == "function" then floor else function()
 			return floor
 		end,
@@ -85,11 +86,18 @@ function Walkers.new(o: Options): Walkers
 	}, Walkers) :: any
 end
 
-local function put(self: Walkers, body: Body, cf: CFrame)
-	for _, limb in body.limbs do
-		table.insert(self.parts, limb.part)
-		table.insert(self.cframes, cf * limb.at)
+-- bare: far away, so only the first limb. The others are taken away once and then cost nothing.
+local function put(self: Walkers, body: Body, cf: CFrame, bare: boolean?)
+	for i, limb in body.limbs do
+		if i == 1 or not bare then
+			table.insert(self.parts, limb.part)
+			table.insert(self.cframes, cf * limb.at)
+		elseif not body.bare then
+			table.insert(self.parts, limb.part)
+			table.insert(self.cframes, AWAY)
+		end
 	end
+	body.bare = bare == true
 end
 local function release(self: Walkers, body: Body)
 	if body.person then
@@ -184,6 +192,8 @@ function Walkers.pose(p: Person, now: number, tall: number): (number, number, nu
 	elseif p.doing == "fall" then
 		local left = math.clamp(1 - (now - p.t0) / 0.35, 0, 1)
 		return 0.9 * tall * left * left, 0, p.yaw, 0
+	elseif p.doing == "sit" then
+		return p.high or 0, 0, p.yaw + 0.3 * math.sin(now * 0.7 + own), 0.03 * math.sin(now * 2 + own)
 	elseif now < p.cheer then
 		return math.abs(math.sin(now * 9 + own)) * 0.55 * tall, 0, p.look, 0.12 * math.sin(now * 18 + own)
 	elseif now > p.t0 and now < p.t1 then
@@ -198,6 +208,9 @@ function Walkers.pose(p: Person, now: number, tall: number): (number, number, nu
 	return 0, if p.mood < 33 then -0.2 else 0, p.yaw + 0.35 * math.sin(now * 0.8 + own), 0.04 * math.sin(now * 2 + own)
 end
 function Walkers.cframe(self: Walkers, p: Person): CFrame
+	if p.pose then -- somebody else says how they hang, fly or ride
+		return p.pose
+	end
 	local now = self.crowd.now
 	local x, z = Crowd.where(p, now)
 	local y, pitch, yaw, roll = Walkers.pose(p, now, self.tall)
@@ -256,7 +269,7 @@ function Walkers.frame(self: Walkers, dt: number, eye: Eye)
 		local every = if far2 <= near * near or p.doing == "held" then 1 elseif far2 <= near * near * 16 then 2 else 4
 		if body.away or (self.tick + i) % every == 0 then
 			body.away = false
-			put(self, body, self:cframe(p))
+			put(self, body, self:cframe(p), far2 > self.simple * self.simple)
 		end
 	end
 	self.moved = #self.parts

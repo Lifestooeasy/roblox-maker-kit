@@ -27,7 +27,7 @@ Everything we learned while making Roblox games with AI agents: guides in plain 
 | [performance/](performance/README.md) | fast on a cheap phone: detail levels, loading, memory |
 | [marketing/](marketing/README.md) | icon and pictures, ads, launch, the clicks in the Creator Hub |
 | [agents/](agents/README.md) | working with AI agents: jobs, cost, safety, templates |
-| [code/](code/README.md) | small pieces of code to copy, each with a test |
+| [code/](code/README.md) | small pieces of code to copy, each with a test: saves, screens, crowds, grabbing, building, streets and more |
 | [tools/](tools/README.md) | scripts that drive Studio, check pictures, search Roblox's documentation, find secrets before you upload |
 
 ## Good to know
