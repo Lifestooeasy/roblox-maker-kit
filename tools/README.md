@@ -3,6 +3,7 @@
 | Folder or file | What it is for |
 |---|---|
 | [studio-kit/](studio-kit/) | drives Roblox Studio from a script: camera, devices, screen checks, pictures |
+| [dry-look/](dry-look/) | draws your screens without Studio, on phone and computer, also as a clip |
 | [picture-judge/](picture-judge/) | a cheap model checks your screenshots against a list |
 | [agent-hooks/](agent-hooks/) | guards for agents that start agents: brief check, call cap, context pack |
 | [leak-check/](leak-check/) | finds keys, addresses and ids before you publish |
@@ -33,4 +34,5 @@ python3 -m unittest discover -s leak-check
 (cd picture-judge && python3 -m unittest tests.test_judge)
 python3 -m unittest tests.test_watch_builders
 python3 -m unittest discover -s rbx-kb/tests
+(cd dry-look && lune run dry.spec)
 ```
