@@ -6,6 +6,7 @@
 | [dry-look/](dry-look/) | draws your screens without Studio, on phone and computer, also as a clip |
 | [screen-faults/](screen-faults/) | finds covered and cut-off letters, small and crowded buttons, without Studio |
 | [flicker/](flicker/) | finds faces that flicker (z-fighting) in a place file, and lifts them |
+| [review-page/](review-page/) | one page where the owner of a game answers your questions, with pictures and notes |
 | [picture-judge/](picture-judge/) | a cheap model checks your screenshots against a list |
 | [agent-hooks/](agent-hooks/) | guards for agents that start agents: brief check, call cap, context pack |
 | [leak-check/](leak-check/) | finds keys, addresses and ids before you publish |
@@ -39,4 +40,5 @@ python3 -m unittest discover -s rbx-kb/tests
 (cd dry-look && lune run dry.spec)
 (cd screen-faults && lune run faults.spec)
 (cd flicker && lune run flicker.spec)
+(cd review-page && python3 -m unittest tests.test_review)
 ```

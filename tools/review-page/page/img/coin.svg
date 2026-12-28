@@ -1,0 +1,1 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 120"><rect width="240" height="120" fill="#7db9f2"/><circle cx="120" cy="60" r="28" fill="#ffc83d" stroke="#182030" stroke-width="4"><animate attributeName="r" values="28;36;28;28" keyTimes="0;0.1;0.25;1" dur="1.6s" repeatCount="indefinite"/></circle></svg>
