@@ -35,7 +35,7 @@ Change the times with `STUCK`, `GONE` (minutes) and `EVERY` (seconds).
 ```
 bash studio-kit/run_tests.sh
 python3 -m unittest discover -s leak-check
-(cd picture-judge && python3 -m unittest tests.test_judge)
+(cd picture-judge && python3 -m unittest tests.test_judge tests.test_gate)
 python3 -m unittest tests.test_watch_builders
 python3 -m unittest discover -s rbx-kb/tests
 (cd dry-look && lune run dry.spec)
