@@ -12,6 +12,7 @@ How to make buttons, menus and pop-ups that work on a phone. Reading all of it t
 | `screens.md` | Layouts for results, shop, leaderboard, missions, waiting; number formats |
 | `juice.md` | Motion and feedback: timings and easing in a table |
 | `styles.md` | Five looks to start from, described in words |
+| [`looks/`](looks/README.md) | Twelve looks with pictures, colours and a Theme file; Pow! and Neon Night as code |
 | `words.md` | What to write on buttons and hints |
 | `checklist.md` | An audit you can run before you publish, with a script |
 | `gotchas.md` | Roblox UI traps and their fixes |
