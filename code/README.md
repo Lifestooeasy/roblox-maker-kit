@@ -13,7 +13,13 @@ Small pieces that work together, each in a folder of its own, each with a test. 
 | [game-basics](game-basics/README.md) | what every game needs: leaderstats, settings, calls, Robux, rewards, top 10, messages, sound, start and end |
 | [random-draws](random-draws/README.md) | boxes with honest chances |
 | [shapes](shapes/README.md) | low-poly trees and houses made by a script |
-| [crowds](crowds/README.md) | many moving figures at once |
+| [crowds](crowds/README.md) | many moving figures at once: they sit, think and react |
+| [grab](grab/README.md) | pick somebody up, carry, throw |
+| [rides](rides/README.md) | a bus or platform that moves, and who is aboard |
+| [placing](placing/README.md) | build mode: put down, turn, undo, camera |
+| [streets](streets/README.md) | a net of streets and cars that give way |
+| [buildings](buildings/README.md) | twelve buildings and things in code, three sizes each |
+| [reveal](reveal/README.md) | a cube that opens and lets something out |
 | [tests](tests/README.md) | a stand-in for Roblox: play the game in a terminal |
 
 | File | What it is |
