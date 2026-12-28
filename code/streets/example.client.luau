@@ -41,7 +41,7 @@ local traffic = Traffic.new(net, {
 		return at ~= nil and (at.X - x) ^ 2 + (at.Z - z) ^ 2 < 16
 	end,
 })
-local bodies = {}
+local bodies: { BasePart } = {}
 for i = 1, #traffic.cars do
 	local body = part(Vector3.new(3, 2, 5), CFrame.identity, Color3.fromHSV(i / #traffic.cars, 0.7, 0.9))
 	body.CanCollide = false
