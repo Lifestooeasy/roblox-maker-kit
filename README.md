@@ -32,6 +32,7 @@ Everything we learned while making Roblox games with AI agents: guides in plain 
 ## Good to know
 
 - **How sure are we?** Guides say whether a number was measured, comes from a source, or is a guess. The sample code passes its tests outside of Studio; most of it has not been tried inside Studio in this form. If something does not work, the code is as likely to be wrong as you are.
+- **Much can be checked without Studio.** [tools/dry-look](tools/dry-look/README.md) draws your screens, [tools/screen-faults](tools/screen-faults/README.md) finds what is covered or too small, [tools/progress-simulator](tools/progress-simulator/README.md) tries your prices.
 - **Roblox changes often.** Rules on money, ages and random items above all: look at Roblox's own page before you build on them.
 - **Made on a Mac.** Most of it should work on Windows, but nobody has tried.
 - **Before you put your own project online**, run `python3 tools/leak-check/leak_check.py YOUR_FOLDER`. It looks for passwords, keys and names.

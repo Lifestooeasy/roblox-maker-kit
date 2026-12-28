@@ -12,7 +12,7 @@ Ads bring a first crowd and test your pictures. They do not make a game popular.
 
 ## Numbers to expect
 
-Prices depend on the goal, on the ages your game is open to and on the season, so take none from us. What held true in small tests:
+Prices depend on the goal, on the ages your game is open to and on the season: take ours as a size, not a promise ([ad-costs.md](ad-costs.md)). What held true in small tests:
 
 - **The picture decides most.** The best one can get many times the taps of the worst.
 - **Most taps do not become a play.** Count this for your own page; it is often the biggest loss.

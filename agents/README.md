@@ -9,6 +9,7 @@ How to make a Roblox game with agents, without a mess and without burning money.
 | [start-with-claude-code.md](start-with-claude-code.md) | The first day: install, folder, Studio, first request |
 | [quick-and-dirty.md](quick-and-dirty.md) | **The main method:** build everything roughly first, test and mend once at the end |
 | [dispatching.md](dispatching.md) | Several agents at once: splitting, briefs, budgets, joining. With a full example |
+| [many-helpers.md](many-helpers.md) | Many at once: own copies, stops, checking reports, no approval prompts, the owner's answers |
 | [saving-cost.md](saving-cost.md) | Where the money goes, and what really helps |
 | [testing-and-review.md](testing-and-review.md) | Which checks, when, and how not to fool yourself |
 | [memory-and-handoff.md](memory-and-handoff.md) | Notes that let a fresh agent go on at once |

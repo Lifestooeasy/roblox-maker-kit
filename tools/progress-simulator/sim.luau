@@ -17,7 +17,7 @@ local function rng(seed: number): () -> number
 end
 
 local function player(game: any, seed: number): any
-	local random = rng(seed * 2654435761 % 4294967296)
+	local random = rng(seed * 69069 % 4294967296)
 	random()
 	local keen = game.keen or { 0.7, 1 }
 	return { coins = 0, add = 0, mult = 1, got = 0, t = 0, most = 0, owned = {}, random = random, keen = keen[1] + (keen[2] - keen[1]) * random() }
