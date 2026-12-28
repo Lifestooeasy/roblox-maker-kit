@@ -1,0 +1,243 @@
+{
+ "clay/upgrades": {
+  "seed": 4,
+  "prompt": "Stop-motion film prop made of soft matte modelling clay: a very short fat blue toy rocket standing upright, wide round belly, pointed orange nose, one big round window with a white frame, three big orange fins spread wide, one short yellow flame below. Plump rounded handmade clay forms with faint fingerprints, matte surface, vivid colours, warm light, claymation look. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "clay/book": {
+  "seed": 6,
+  "prompt": "Stop-motion film prop made of soft matte modelling clay: an open picture book tilted steeply towards the viewer and seen from high above, thick teal cover, two big blank cream pages, a big cute toy house with a bright red roof, white walls and a blue door popping up out of the middle, the house nearly as wide as one page. Plump rounded handmade clay forms with faint fingerprints, matte surface, vivid colours, warm light, claymation look. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "clay/shop": {
+  "seed": 3,
+  "prompt": "Stop-motion film prop made of soft matte modelling clay: a small square shop front with a big pink and white striped awning, one large window and a door, plain cream walls. Plump rounded handmade clay forms with faint fingerprints, matte surface, vivid colours, warm light, claymation look. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "clay/ride": {
+  "seed": 3,
+  "prompt": "Stop-motion film prop made of soft matte modelling clay: a small round red car seen from the front quarter, big black wheels, light blue windows, two round headlights. Plump rounded handmade clay forms with faint fingerprints, matte surface, vivid colours, warm light, claymation look. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "clay/cities": {
+  "seed": 1,
+  "prompt": "Stop-motion film prop made of soft matte modelling clay: three chunky skyscrapers of different heights, one yellow, one turquoise, one pink, with a few big windows, standing close together on a small round green grass island. Plump rounded handmade clay forms with faint fingerprints, matte surface, warm light, claymation look. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "clay/build": {
+  "seed": 4,
+  "prompt": "Stop-motion film prop made of soft matte modelling clay: one big claw-less hammer, its thick straight bright yellow handle in one piece, its big steel grey head resting on top of one plain smooth orange brick. Plump rounded handmade clay forms with faint fingerprints, matte surface, vivid colours, warm light, claymation look. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "clay/roll": {
+  "seed": 3,
+  "prompt": "Stop-motion film prop made of soft matte modelling clay: one tumbling purple cube with rounded corners, balanced on a corner, showing three faces: a raised red house on the first face, a raised green tree on the second face, a raised gold coin on the top face. Plump rounded handmade clay forms with faint fingerprints, matte surface, vivid colours, warm light, claymation look. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "clay/coin": {
+  "seed": 4,
+  "prompt": "Stop-motion film prop made of soft matte modelling clay: one very thick round shiny bright yellow gold coin standing upright, turned slightly, with a wide raised rim and a small simple house shape embossed in the middle. Plump rounded handmade clay forms with faint fingerprints, matte surface, vivid colours, warm light, claymation look. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "toy/upgrades": {
+  "seed": 3,
+  "prompt": "Thick glossy plastic toy: a very short fat blue toy rocket standing upright, wide round belly, pointed orange nose, one big round window with a white frame, three big orange fins spread wide, one short yellow flame below. Chunky rounded smooth forms like a toddler's bath toy, candy-bright shiny plastic with big white window reflections, 3D render. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "toy/book": {
+  "seed": 5,
+  "prompt": "Thick glossy plastic toy: an open picture book tilted steeply towards the viewer and seen from high above, thick teal cover, two big blank cream pages, a big cute toy house with a bright red roof, white walls and a blue door popping up out of the middle, the house nearly as wide as one page. Chunky rounded smooth forms like a toddler's bath toy, candy-bright shiny plastic with big white window reflections, 3D render. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "toy/shop": {
+  "seed": 6,
+  "prompt": "Thick glossy plastic toy: a small square shop front with a big pink and white striped awning, one large light blue glass window and a blue door, plain cream walls. Chunky rounded smooth forms like a toddler's bath toy, candy-bright shiny plastic with big white window reflections, 3D render. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "toy/ride": {
+  "seed": 3,
+  "prompt": "Thick glossy plastic toy: a small round red car seen from the front quarter, big black wheels, light blue windows, two round headlights. Chunky rounded smooth forms like a toddler's bath toy, candy-bright shiny plastic with big white window reflections, 3D render. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "toy/cities": {
+  "seed": 2,
+  "prompt": "Thick glossy plastic toy: three chunky skyscrapers of different heights, one yellow, one turquoise, one pink, with a few big windows, standing close together on a small round green grass island. Chunky rounded smooth forms like a toddler's bath toy, candy-bright shiny plastic with big white window reflections, 3D render. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "toy/build": {
+  "seed": 2,
+  "prompt": "Thick glossy plastic toy: one big claw-less hammer, its thick straight bright yellow handle in one piece, its big steel grey head resting on top of one plain smooth orange brick. Chunky rounded smooth forms like a toddler's bath toy, candy-bright shiny plastic with big white window reflections, 3D render. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "toy/roll": {
+  "seed": 2,
+  "prompt": "Thick glossy plastic toy: one tumbling purple cube with rounded corners, balanced on a corner, showing three faces: a raised red house on the first face, a raised green tree on the second face, a raised gold coin on the top face. Chunky rounded smooth forms like a toddler's bath toy, candy-bright shiny plastic with big white window reflections, 3D render. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "toy/coin": {
+  "seed": 3,
+  "prompt": "Thick glossy plastic toy: one very thick round shiny bright yellow gold coin standing upright, turned slightly, with a wide raised rim and a small simple house shape embossed in the middle. Chunky rounded smooth forms like a toddler's bath toy, candy-bright shiny plastic with big white window reflections, 3D render. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "sticker/upgrades": {
+  "seed": 4,
+  "prompt": "Cute simple 3D game model: a very short fat blue toy rocket standing upright, wide round belly, pointed orange nose, one big round window with a white frame, three big orange fins spread wide, one short yellow flame below. Clean smooth flat coloured surfaces, crisp bevelled edges, chunky toy proportions, vivid colours, soft even light, low detail 3D render. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "sticker/book": {
+  "seed": 6,
+  "prompt": "Cute simple 3D game model: an open picture book tilted steeply towards the viewer and seen from high above, thick teal cover, two big blank cream pages, a big cute toy house with a bright red roof, white walls and a blue door popping up out of the middle, the house nearly as wide as one page. Clean smooth flat coloured surfaces, crisp bevelled edges, chunky toy proportions, vivid colours, soft even light, low detail 3D render. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "sticker/shop": {
+  "seed": 2,
+  "prompt": "Cute simple 3D game model: a small square shop front with a big pink and white striped awning, one large window and a door, plain cream walls. Clean smooth flat coloured surfaces, crisp bevelled edges, chunky toy proportions, vivid colours, soft even light, low detail 3D render. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "sticker/ride": {
+  "seed": 1,
+  "prompt": "Cute simple 3D game model: a small round red car seen from the front quarter, big black wheels, light blue windows, two round headlights. Clean smooth flat coloured surfaces, crisp bevelled edges, chunky toy proportions, vivid colours, soft even light, low detail 3D render. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "sticker/cities": {
+  "seed": 3,
+  "prompt": "Cute simple 3D game model: three chunky skyscrapers of different heights, one yellow, one turquoise, one pink, with a few big windows, standing close together on a small round green grass island. Clean smooth flat coloured surfaces, crisp bevelled edges, chunky toy proportions, vivid colours, soft even light, low detail 3D render. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "sticker/build": {
+  "seed": 4,
+  "prompt": "Cute simple 3D game model: one big claw-less hammer, its thick straight bright yellow handle in one piece, its big steel grey head resting on top of one plain smooth orange brick. Clean smooth flat coloured surfaces, crisp bevelled edges, chunky toy proportions, vivid colours, soft even light, low detail 3D render. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "sticker/roll": {
+  "seed": 3,
+  "prompt": "Cute simple 3D game model: one tumbling purple cube with rounded corners, balanced on a corner, showing three faces: a raised red house on the first face, a raised green tree on the second face, a raised gold coin on the top face. Clean smooth flat coloured surfaces, crisp bevelled edges, chunky toy proportions, vivid colours, soft even light, low detail 3D render. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "sticker/coin": {
+  "seed": 2,
+  "prompt": "Cute simple 3D game model: one very thick round shiny bright yellow gold coin standing upright, turned slightly, with a wide raised rim and a small simple house shape embossed in the middle. Clean smooth flat coloured surfaces, crisp bevelled edges, chunky toy proportions, vivid colours, soft even light, low detail 3D render. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "gloss/upgrades": {
+  "seed": 4,
+  "prompt": "Hand-painted cartoon illustration of a casual mobile game item: a very short fat blue toy rocket standing upright, wide round belly, pointed orange nose, one big round window with a white frame, three big orange fins spread wide, one short yellow flame below. Bold dark ink contour lines, extremely saturated rich colour gradients, sharp white shine spots on the upper left, glowing rim light along the right edge, deep coloured shadows, digital painting. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "gloss/book": {
+  "seed": 6,
+  "prompt": "Hand-painted cartoon illustration of a casual mobile game item: an open picture book tilted steeply towards the viewer and seen from high above, thick teal cover, two big blank cream pages, a big cute toy house with a bright red roof, white walls and a blue door popping up out of the middle, the house nearly as wide as one page. Bold dark ink contour lines, extremely saturated rich colour gradients, sharp white shine spots on the upper left, glowing rim light along the right edge, deep coloured shadows, digital painting. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "gloss/shop": {
+  "seed": 3,
+  "prompt": "Hand-painted cartoon illustration of a casual mobile game item: a small square shop front with a big pink and white striped awning, one large window and a door, plain cream walls. Bold dark ink contour lines, extremely saturated rich colour gradients, sharp white shine spots on the upper left, glowing rim light along the right edge, deep coloured shadows, digital painting. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "gloss/ride": {
+  "seed": 3,
+  "prompt": "Hand-painted cartoon illustration of a casual mobile game item: a small round red car seen from the front quarter, big black wheels, light blue windows, two round headlights. Bold dark ink contour lines, extremely saturated rich colour gradients, sharp white shine spots on the upper left, glowing rim light along the right edge, deep coloured shadows, digital painting. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "gloss/cities": {
+  "seed": 3,
+  "prompt": "Hand-painted cartoon illustration of a casual mobile game item: three chunky skyscrapers of different heights, one yellow, one turquoise, one pink, with a few big windows, standing close together on a small round green grass island. Bold dark ink contour lines, extremely saturated rich colour gradients, sharp white shine spots on the upper left, glowing rim light along the right edge, deep coloured shadows, digital painting. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "gloss/build": {
+  "seed": 2,
+  "prompt": "Hand-painted cartoon illustration of a casual mobile game item: one big claw-less hammer, its thick straight bright yellow handle in one piece, its big steel grey head resting on top of one plain smooth orange brick. Bold dark ink contour lines, extremely saturated rich colour gradients, sharp white shine spots on the upper left, glowing rim light along the right edge, deep coloured shadows, digital painting. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "gloss/roll": {
+  "seed": 2,
+  "prompt": "Hand-painted cartoon illustration of a casual mobile game item: one tumbling purple cube with rounded corners, balanced on a corner, showing three faces: a raised red house on the first face, a raised green tree on the second face, a raised gold coin on the top face. Bold dark ink contour lines, extremely saturated rich colour gradients, sharp white shine spots on the upper left, glowing rim light along the right edge, deep coloured shadows, digital painting. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours.",
+  "note": "the finished roll.png is the cube with the cities icon pasted on top of it, not the gold coin of the prompt"
+ },
+ "gloss/coin": {
+  "seed": 4,
+  "prompt": "Hand-painted cartoon illustration of a casual mobile game item: one very thick round shiny bright yellow gold coin standing upright, turned slightly, with a wide raised rim and a small simple house shape embossed in the middle. Bold dark ink contour lines, extremely saturated rich colour gradients, sharp white shine spots on the upper left, glowing rim light along the right edge, deep coloured shadows, digital painting. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "gloss/friends": {
+  "seed": 5,
+  "prompt": "Hand-painted cartoon illustration of a casual mobile game item: two happy little townspeople side by side as half figures from the belt up, very big round heads, one with bright red hair and a sunny yellow sweater, one with light blond hair and a turquoise sweater, both laughing and waving one big hand up high. Bold dark ink contour lines, extremely saturated rich colour gradients, sharp white shine spots on the upper left, glowing rim light along the right edge, deep coloured shadows, digital painting. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "gloss/gift": {
+  "seed": 3,
+  "prompt": "Hand-painted cartoon illustration of a casual mobile game item: one square gift box in hot pink with a big golden yellow ribbon and a big bow on top. Bold dark ink contour lines, extremely saturated rich colour gradients, sharp white shine spots on the upper left, glowing rim light along the right edge, deep coloured shadows, digital painting. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "gloss/walk": {
+  "seed": 3,
+  "prompt": "Hand-painted cartoon illustration of a casual mobile game item: one red sneaker shoe with a thick white sole and white laces, seen from the side front. Bold dark ink contour lines, extremely saturated rich colour gradients, sharp white shine spots on the upper left, glowing rim light along the right edge, deep coloured shadows, digital painting. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "gloss/undo": {
+  "seed": 2,
+  "prompt": "Hand-painted cartoon illustration of a casual mobile game item: one single thick turquoise arrow bent into a round loop, a curved return arrow with one big arrow head pointing left. Bold dark ink contour lines, extremely saturated rich colour gradients, sharp white shine spots on the upper left, glowing rim light along the right edge, deep coloured shadows, digital painting. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "gloss/settings": {
+  "seed": 1,
+  "prompt": "Hand-painted cartoon illustration of a casual mobile game item: one thick blue gear wheel with eight big rounded teeth and a round hole in the middle. Bold dark ink contour lines, extremely saturated rich colour gradients, sharp white shine spots on the upper left, glowing rim light along the right edge, deep coloured shadows, digital painting. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "gloss/key": {
+  "seed": 3,
+  "prompt": "Hand-painted cartoon illustration of a casual mobile game item: one big golden key with a round ring head and two teeth, lying diagonally. Bold dark ink contour lines, extremely saturated rich colour gradients, sharp white shine spots on the upper left, glowing rim light along the right edge, deep coloured shadows, digital painting. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "gloss/truck": {
+  "seed": 3,
+  "prompt": "Hand-painted cartoon illustration of a casual mobile game item: a small chubby orange delivery truck with a big cream box at the back, big black wheels, seen from the front quarter. Bold dark ink contour lines, extremely saturated rich colour gradients, sharp white shine spots on the upper left, glowing rim light along the right edge, deep coloured shadows, digital painting. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "gloss/road": {
+  "seed": 6,
+  "prompt": "Hand-painted cartoon illustration of a casual mobile game item: a round thick green grass tile like a disc with one wide dark grey road running straight across its top in perspective, bold white dashes along the middle of the road, light kerbs at both sides. Bold dark ink contour lines, extremely saturated rich colour gradients, sharp white shine spots on the upper left, glowing rim light along the right edge, deep coloured shadows, digital painting. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "gloss/homes": {
+  "seed": 3,
+  "prompt": "Hand-painted cartoon illustration of a casual mobile game item: a cosy little cream house with a big round red roof, a blue door, one window and a chimney. Bold dark ink contour lines, extremely saturated rich colour gradients, sharp white shine spots on the upper left, glowing rim light along the right edge, deep coloured shadows, digital painting. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "gloss/food": {
+  "seed": 3,
+  "prompt": "Hand-painted cartoon illustration of a casual mobile game item: one big round doughnut with thick pink icing and colourful sprinkles, tilted towards the viewer. Bold dark ink contour lines, extremely saturated rich colour gradients, sharp white shine spots on the upper left, glowing rim light along the right edge, deep coloured shadows, digital painting. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "gloss/fun": {
+  "seed": 5,
+  "prompt": "Hand-painted cartoon illustration of a casual mobile game item: a chubby Ferris wheel seen almost from the front, one thick purple ring, six big round gondolas in red, yellow, green, blue, orange and pink, a short yellow stand. Bold dark ink contour lines, extremely saturated rich colour gradients, sharp white shine spots on the upper left, glowing rim light along the right edge, deep coloured shadows, digital painting. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "gloss/green": {
+  "seed": 3,
+  "prompt": "Hand-painted cartoon illustration of a casual mobile game item: one round tree with a big fluffy bright green ball crown and a short thick brown trunk. Bold dark ink contour lines, extremely saturated rich colour gradients, sharp white shine spots on the upper left, glowing rim light along the right edge, deep coloured shadows, digital painting. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "gloss/work": {
+  "seed": 3,
+  "prompt": "Hand-painted cartoon illustration of a casual mobile game item: one brown leather briefcase with a big handle and two golden clasps, standing upright. Bold dark ink contour lines, extremely saturated rich colour gradients, sharp white shine spots on the upper left, glowing rim light along the right edge, deep coloured shadows, digital painting. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "gloss/landmark": {
+  "seed": 1,
+  "prompt": "Hand-painted cartoon illustration of a casual mobile game item: a small white marble hall with four thick columns, a triangular gable and three broad steps, with a sky blue roof. Bold dark ink contour lines, extremely saturated rich colour gradients, sharp white shine spots on the upper left, glowing rim light along the right edge, deep coloured shadows, digital painting. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "gloss/star": {
+  "seed": 2,
+  "prompt": "Hand-painted cartoon illustration of a casual mobile game item: one thick puffy golden yellow five-pointed star with rounded points. Bold dark ink contour lines, extremely saturated rich colour gradients, sharp white shine spots on the upper left, glowing rim light along the right edge, deep coloured shadows, digital painting. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "gloss/luck": {
+  "seed": 2,
+  "prompt": "Hand-painted cartoon illustration of a casual mobile game item: one green four-leaf clover with four big heart-shaped leaves and a short stem. Bold dark ink contour lines, extremely saturated rich colour gradients, sharp white shine spots on the upper left, glowing rim light along the right edge, deep coloured shadows, digital painting. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "gloss/money": {
+  "seed": 2,
+  "prompt": "Hand-painted cartoon illustration of a casual mobile game item: one plump green money sack tied with a yellow rope, a few gold coins at its foot. Bold dark ink contour lines, extremely saturated rich colour gradients, sharp white shine spots on the upper left, glowing rim light along the right edge, deep coloured shadows, digital painting. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "gloss/night": {
+  "seed": 2,
+  "prompt": "Hand-painted cartoon illustration of a casual mobile game item: a yellow crescent moon with a sleeping smiling face, wearing a blue night cap with a white pompom. Bold dark ink contour lines, extremely saturated rich colour gradients, sharp white shine spots on the upper left, glowing rim light along the right edge, deep coloured shadows, digital painting. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "gloss/clock": {
+  "seed": 2,
+  "prompt": "Hand-painted cartoon illustration of a casual mobile game item: one round orange alarm clock with two bells on top, two short legs, a white face with only two dark hands. Bold dark ink contour lines, extremely saturated rich colour gradients, sharp white shine spots on the upper left, glowing rim light along the right edge, deep coloured shadows, digital painting. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "gloss/lock": {
+  "seed": 3,
+  "prompt": "Hand-painted cartoon illustration of a casual mobile game item: one chunky closed golden padlock with a thick steel grey shackle and a dark keyhole. Bold dark ink contour lines, extremely saturated rich colour gradients, sharp white shine spots on the upper left, glowing rim light along the right edge, deep coloured shadows, digital painting. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "gloss/people": {
+  "seed": 2,
+  "prompt": "Hand-painted cartoon illustration of a casual mobile game item: one round yellow smiling face ball with two big dark eyes and a wide happy open mouth. Bold dark ink contour lines, extremely saturated rich colour gradients, sharp white shine spots on the upper left, glowing rim light along the right edge, deep coloured shadows, digital painting. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "gloss/heart": {
+  "seed": 2,
+  "prompt": "Hand-painted cartoon illustration of a casual mobile game item: one thick puffy red heart. Bold dark ink contour lines, extremely saturated rich colour gradients, sharp white shine spots on the upper left, glowing rim light along the right edge, deep coloured shadows, digital painting. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "gloss/trophy": {
+  "seed": 3,
+  "prompt": "Hand-painted cartoon illustration of a casual mobile game item: one golden trophy cup with two big handles on a purple base. Bold dark ink contour lines, extremely saturated rich colour gradients, sharp white shine spots on the upper left, glowing rim light along the right edge, deep coloured shadows, digital painting. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "gloss/bag": {
+  "seed": 1,
+  "prompt": "Hand-painted cartoon illustration of a casual mobile game item: a chubby teal school backpack seen from the front, one big front pocket with a yellow buckle, two short straps, a small loop on top. Bold dark ink contour lines, extremely saturated rich colour gradients, sharp white shine spots on the upper left, glowing rim light along the right edge, deep coloured shadows, digital painting. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "gloss/map": {
+  "seed": 1,
+  "prompt": "Hand-painted cartoon illustration of a casual mobile game item: a folded paper treasure map opened in three panels, cream paper with green land and blue water, a dashed orange path and one big red location pin standing on it. Bold dark ink contour lines, extremely saturated rich colour gradients, sharp white shine spots on the upper left, glowing rim light along the right edge, deep coloured shadows, digital painting. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "gloss/island": {
+  "seed": 2,
+  "prompt": "Hand-painted cartoon illustration of a casual mobile game item: a small round floating island with bright green grass on top and brown rock below, one cute orange mushroom shaped tree house with a teal door and one short palm tree. Bold dark ink contour lines, extremely saturated rich colour gradients, sharp white shine spots on the upper left, glowing rim light along the right edge, deep coloured shadows, digital painting. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "gloss/coin-trophy": {
+  "seed": 1,
+  "prompt": "Hand-painted cartoon illustration of a casual mobile game item: one very thick round shiny bright yellow gold coin standing upright, turned slightly, with a wide raised rim and a simple trophy cup shape embossed in the middle. Bold dark ink contour lines, extremely saturated rich colour gradients, sharp white shine spots on the upper left, glowing rim light along the right edge, deep coloured shadows, digital painting. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ },
+ "gloss/egg": {
+  "seed": 1,
+  "prompt": "Hand-painted cartoon illustration of a casual mobile game item: one big cream white egg with large orange round spots sitting in a small round brown twig nest. Bold dark ink contour lines, extremely saturated rich colour gradients, sharp white shine spots on the upper left, glowing rim light along the right edge, deep coloured shadows, digital painting. Three-quarter view from slightly above, one soft light from the top left. A single object, floating, whole, centered, large in the frame, on a plain empty light grey studio background without any ground or shadow. Very simple big shapes, few details, strong clear silhouette, bright cheerful colours."
+ }
+}

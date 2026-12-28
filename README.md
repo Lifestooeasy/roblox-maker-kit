@@ -18,6 +18,7 @@ Everything we learned while making Roblox games with AI agents: guides in plain 
 |---|---|
 | [design/](design/README.md) | ideas, numbers, the first ten minutes, systems to pick from, a word list |
 | [ui/](ui/README.md) | screens and buttons that work on a phone |
+| [icons/](icons/README.md) | 79 ready icons in five styles, on sheets, and how to make your own |
 | [modeling/](modeling/README.md) | getting 3D things: by hand, in code, or made by AI on your own computer; low poly |
 | [animation/](animation/README.md) | making things move, with and without uploads |
 | [world/](world/README.md) | the place players walk in, and finding its faults |
