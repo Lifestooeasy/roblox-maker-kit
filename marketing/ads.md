@@ -36,6 +36,14 @@ Two pictures at, say, 1.5 and 1.2 taps per 100 after 3,000 views each are a tie,
 
 View → tap → page → loading → first minute → return. Find the biggest loss before buying more. If 9 of 10 taps never arrive, look at your page, maturity label and loading time, not at the ad.
 
+## While it runs
+
+- Look after an hour only for faults (does it serve, are the pictures approved), after a day for numbers.
+- **Pause it the moment players get stuck.** Mend first; note that the end date does not move by itself.
+- Never change the game's start on the same day without giving your funnel a new name ([why](../design/where-new-players-leave.md)).
+- Set an end date and a total. An AI helper may fill in the form; the last button is for the person whose money it is.
+- Check that the form charges what you mean: it can start with ad credit and automatic refill switched on.
+
 ## Traps
 
 - **Paying a premium goal at a high budget first.** Try a new goal with $5.

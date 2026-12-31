@@ -14,6 +14,8 @@
 
 Keep to **one style** in a game.
 
+A picture for your group or game name: [logo.md](logo.md).
+
 ## Files
 - `png/<style>/<name>.png`: single icons, 256x256. Begin here.
 - `sheets/<style>-<n>.png`: the same on sheets of 1024x1024, 16 to a sheet.

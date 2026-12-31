@@ -10,6 +10,8 @@ How to make buttons, menus and pop-ups that work on a phone. Reading all of it t
 | `phone-first.md` | Screen sizes to test, notch and safe area, touch sizes, scaling |
 | `components.md` | Recipes for buttons, tiles, bars, cards and pop-ups, with values |
 | `screens.md` | Layouts for results, shop, leaderboard, missions, waiting; number formats |
+| `buttons-that-answer.md` | A sign at every touch, phone faults we found, how to press every button by program |
+| `same-on-every-page.md` | Why good pages can feel unfinished together, and rules against it |
 | `juice.md` | Motion and feedback: timings and easing in a table |
 | `styles.md` | Five looks to start from, described in words |
 | [`looks/`](looks/README.md) | Twelve looks with pictures, colours and a Theme file; Pow! and Neon Night as code |

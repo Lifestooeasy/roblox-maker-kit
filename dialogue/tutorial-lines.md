@@ -4,7 +4,7 @@ The best tutorial line is the one you do not need. Point, then let the player tr
 
 ## Order
 
-1. Can an arrow, a glow or the level itself teach it? Then no words.
+1. Can the screen, a glow or the level itself teach it? Then no words.
 2. Else: one line, shown at the moment it is needed.
 3. Wait for the player to do it. Move on when they did, not when a timer ends.
 4. Praise in two words, then the next step.
@@ -26,6 +26,7 @@ The best tutorial line is the one you do not need. Point, then let the player tr
 - Name what the player sees ("the red door"), not menu words.
 - Say the control for this device, or show the button itself. `UserInputService.PreferredInput` tells you if it is touch, gamepad or keyboard.
 - Never block the screen with a box while asking the player to act.
+- Never make the rest of the screen dead while you wait ([why](../design/guide-that-suggests.md)).
 - A returning player skips the tutorial.
 - Do not change what a button does under the player's finger (for example "Open" turning into "Play" in the same spot).
 

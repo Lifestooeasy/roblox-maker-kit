@@ -5,7 +5,7 @@ Eggs, crates, rolls, wheels. They make surprise. They can also make players feel
 ## Odds
 
 - Give each rarity a weight; the chance is the weight divided by the total.
-- Say it both ways: "1%" and "1 in 100".
+- Show it as a percent, all adding up to 100 %. "1 in 100" may stand beside "1%", never in its place. For paid ones, show it before buying ([the rules](#paid-random-items-the-rules)).
 - **Averages hide bad luck.** At 1% with no help, the average is 100 tries, half of players have it by 70, and 1 in 10 still needs more than about 230.
 
 ## "Sure by the latest" (pity)

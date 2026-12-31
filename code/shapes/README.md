@@ -25,6 +25,7 @@ tree.Parent = workspace
 | File | What it is |
 |---|---|
 | `src/Poly.luau` | everything; its first lines list all shapes |
+| `src/Thin.luau` | the same drawing with fewer triangles, for far away: `p.triangles = Thin(p.triangles, 60)` before `build` |
 | `example.client.luau` | a tree and a house |
 | `demo.project.json` | a place that shows the example |
 | `shapes.spec.luau` | the tests: closed, facets outwards, count of triangles |

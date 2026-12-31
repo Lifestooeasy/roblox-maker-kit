@@ -40,12 +40,15 @@ Test first what hurts most:
 
 A ready-made frame for tests is in [../code](../code), helpers for checks inside Studio in [../tools/studio-kit](../tools/studio-kit).
 
+Slow? [../tools/fast-tests](../tools/fast-tests/README.md) runs only the specs for which something has changed.
+
 ## A check must be able to fail
 
 The most common useless test is one that is always green. It tests an empty list, or it never ran.
 
 - Break the thing once on purpose. Does the test turn red? If not, throw it away or repair it.
 - "0 tests, 0 failures" is a failure.
+- "The button is there" is not a check. Tap it and look for what has changed. [../tools/every-button](../tools/every-button/README.md) does that for every button of your screens.
 - The report shows the last line with the numbers ("42 passed, 0 failed") and it is **newer** than the last change.
 - Never let an agent make a test weaker so that it turns green. Say it in the brief.
 
@@ -74,6 +77,13 @@ An agent does not see its own mistakes: it still believes the thoughts that led 
 
 A form: [templates/brief-reviewer.md](templates/brief-reviewer.md). In Claude Code there is also `/code-review` for the current changes.
 
+## The player who does not obey
+
+Tests do what the maker had in mind. Players press Back in the middle of a lesson, open two windows, leave during a
+purchase. So let one made-up player press **anything there is, at any time**, always the same way for the same seed, and
+ask only: no error, and never more than 12 seconds without a button that works. The end of
+[every-button](../tools/every-button/README.md) does it for screens. Do the same with your tutorial: ignore what it says.
+
 ## The walk through the real game
 
 Not a test of functions. One question: **does somebody who knows nothing find their way?**
@@ -98,6 +108,6 @@ Pictures: a picture costs much and proves little. Measure what can be measured (
 - [ ] Somebody who did not build it has read the change
 - [ ] Somebody has played from the first second, on a phone screen
 - [ ] What was **not** tried stands in the report
-- [ ] What gets published is exactly what was tested
+- [ ] What gets published is exactly what was tested, and contains what is live now ([../tools/before-publish](../tools/before-publish/README.md))
 
 Saves and purchases behave differently in a published game. Test them there too, in a **private** one, before anybody is invited: [../marketing/launch-checklist.md](../marketing/launch-checklist.md). Speed on weak phones: [../performance](../performance).

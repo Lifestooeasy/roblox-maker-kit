@@ -1,0 +1,20 @@
+-- lune run tests/run funnel     (from code/)
+local T = require("../tests/harness")
+local Funnel = require("./src/Funnel")
+T.it("steps in order, did in any order, each once", function()
+	local said, saved = {}, {}
+	local f = Funnel.new("a", { "joined", "play", "build", "day2" }, function(kind, name, i) table.insert(said, `{kind} {name} {i}`) end)
+	f.did(saved, "play") -- not in the funnel yet
+	T.eq(#said, 0)
+	f.begin(saved, 10); f.begin(saved, 10)
+	f.did(saved, "build"); f.did(saved, "build"); f.did(saved, "dance")
+	T.eq(table.concat(said, ", "), "did joined 1, step joined 1, did build 3, did dance 0")
+	table.clear(said)
+	f.back(saved, 10)
+	f.did(saved, "play")
+	T.eq(table.concat(said, ", "), "did play 2, step play 2, step build 3")
+	table.clear(said)
+	f.back(saved, 12); f.back(saved, 13)
+	T.eq(table.concat(said, ", "), "did day2 4, step day2 4")
+end)
+return T.finish

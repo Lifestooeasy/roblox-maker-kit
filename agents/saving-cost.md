@@ -23,7 +23,7 @@ So the order of what helps:
 |---|---|
 | `/clear` when you start something new | The old topic is paid for with every step of the new one |
 | One job, one area for each builder | Our dearest builders had several areas and ran for hours |
-| Change the builder early | When it carries about 350,000 tokens at the latest. We **reckoned** (did not try) that this would have cost about 58 % of what our long builders cost. For small jobs stop far earlier: 100,000 to 150,000 |
+| Change the builder early | At 200,000 tokens at the latest. Measured: a step then cost about a third of what it did without a limit ([savings.md](savings.md)). For small jobs stop far earlier: 100,000 to 150,000 |
 | A small repair goes to a new small agent | Not back to the one that carries half the project |
 | Do not start an agent for two lines | Each one loads its rules and tools first. In another project of ours that was 50,000 to 68,000 tokens before the first file |
 | Several things in one step | "Read these four files at once" is one step, not four |
@@ -109,7 +109,7 @@ For a Roblox game that means: item names and tags from a fixed list, sorting fee
 
 ## 6. Leave out what you throw away
 
-- Build first, test the whole at the end: [quick-and-dirty.md](quick-and-dirty.md).
+- Build first, test the whole at the end: [quick-and-dirty.md](quick-and-dirty.md). In between only the tests of what changed: [../tools/fast-tests](../tools/fast-tests/README.md).
 - Do not repair what no player can reach any more.
 - Two passes of mending, then stop and think.
 - Do not research for an hour what you can try in ten minutes.
@@ -120,8 +120,8 @@ For a Roblox game that means: item names and tags from a fixed list, sorting fee
 Without numbers you save in the wrong place. We thought tests were the dear part. They were 5 %.
 
 1. **Now and then:** `/usage` shows the session, and on a plan what took how much of it (agents, skills, connections). `/context` shows what fills the chat.
-2. **Once a week:** let an agent write a small script that reads the logs of your chats. Claude Code keeps them on your computer under `~/.claude/projects`. The form of these files can change. Ask for: cost by agent, split into *read again / stored / written*; steps; size carried at the first change; the 20 dearest.
-3. **Weigh the tokens by price.** Reading from the cache is much cheaper than fresh input, writing much dearer. Take today's factors from the price page.
+2. **Once a week:** [../tools/agent-cost](../tools/agent-cost/README.md) reads the logs that Claude Code keeps on your computer: cost split into *read again / stored / written*, how much was carried, the dearest chats.
+3. **Weigh the tokens by price.** Reading from the cache is much cheaper than fresh input, writing much dearer. The tool does it; compare its factors with today's price page.
 4. **Look at the dearest five** and ask: what did it carry, and why?
 5. **Change one thing**, measure again on a similar job.
 

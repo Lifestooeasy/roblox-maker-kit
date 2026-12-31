@@ -12,6 +12,9 @@
 - [ ] Every mode played from start to end, console clean
 - [ ] Test switches (speed up, give coins, force a result) work only in Studio
 - [ ] Leaving in the middle of things breaks nothing
+- [ ] Falling out of the world once: all screens are still there afterwards
+- [ ] A player who does **not** follow the tutorial can do everything too ([how to test](../design/guide-that-suggests.md))
+- [ ] Shapes or pictures made by script: the permission for mesh and image APIs is on for **this** place. In Studio it can look fine and be all boxes online
 - [ ] Two or more real players tried it together
 - [ ] Phone, tablet and computer screens: all text readable, nothing cut off
 - [ ] Content questionnaire answered honestly ([maturity and compliance](https://create.roblox.com/docs/production/promotion/content-maturity))
@@ -35,7 +38,8 @@
 ## At launch
 
 - [ ] Publish the exact version you tested
-- [ ] Join it yourself from the public page
+- [ ] Join it yourself from the public page, on a phone too
+- [ ] Servers with the old version are gone (restart them; best when nobody plays)
 - [ ] Watch errors and the numbers the first days ([analytics](https://create.roblox.com/docs/production/analytics))
 - [ ] Know how to go back to the previous version
 - [ ] Only then a small [ad test](ads.md)

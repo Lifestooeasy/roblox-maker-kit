@@ -116,4 +116,28 @@ T.it("the example: a house and three trees, on the ground, and what they cost", 
 	end
 	T.eq(count, 4)
 end)
+T.it("a thinned drawing keeps its size and sides, and has no more triangles than asked for", function()
+	local world, Poly = fresh()
+	local Thin = world.require(world.modules("shapes/src").Thin)
+	local p = Poly.new(1)
+	p:ball(C(0, 4, 0), V(4, 4, 4), WHITE, 2)
+	p:turned(C(), { { 0, 0 }, { 1, 0 }, { 1, 4 } }, 8, WHITE)
+	T.ok(#p.triangles > 300)
+	for _, most in { 200, 60, 12 } do
+		local few = Thin(p.triangles, most)
+		T.ok(#few <= most and #few >= 4, `{#few} of {most}`)
+		local low, high, out = math.huge, -math.huge, 0
+		for _, t in few do
+			low, high = math.min(low, t.a.Y, t.b.Y, t.c.Y), math.max(high, t.a.Y, t.b.Y, t.c.Y)
+			local middle = (t.a + t.b + t.c) / 3
+			if middle.Y > 1 then -- the ball: its facets look away from its middle
+				out += if (t.b - t.a):Cross(t.c - t.a):Dot(middle - V(0, 4, 0)) > 0 then 1 else -1
+			end
+		end
+		T.ok(out > 0 or most < 20, "the facets have turned round")
+		T.ok(high - low > (if most < 20 then 4 else 6.5) and high - low < 8.5, `at {most} it is {high - low} high, it was 8`)
+	end
+	T.eq(Thin(p.triangles, 1000), p.triangles)
+end)
+
 return T.finish

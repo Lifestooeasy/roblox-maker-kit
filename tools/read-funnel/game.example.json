@@ -1,0 +1,18 @@
+{
+  "funnel": "first1",
+  "steps": [
+    ["joined", "came"],
+    ["play", "first round begun"],
+    ["reward", "first reward opened"],
+    ["build", "first house stands"],
+    ["round2", "second round begun"],
+    ["day2", "a second day"]
+  ],
+  "events": {
+    "did": { "name": "Did", "fields": 1, "count": "players" },
+    "still": { "name": "Still", "fields": 2, "count": "players" },
+    "until": { "name": "Until", "fields": 2, "count": "players" },
+    "last": { "name": "Left", "fields": 1, "count": "events" },
+    "stuck": { "name": "Stuck", "fields": 2, "count": "events" }
+  }
+}

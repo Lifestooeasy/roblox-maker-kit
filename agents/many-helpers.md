@@ -9,7 +9,8 @@ briefs, joining) are in [dispatching.md](dispatching.md); this is what goes wron
 |---|---|
 | Each helper has **its own copy** of the repository (a git worktree) and its own branch | In a shared folder they overwrite each other, and a test fails for somebody else's half work |
 | **Short briefs** that point at files, not long ones that retell them | The brief is all a helper knows; what lies in a file can be read there, and stays right |
-| A **stop at a token number**, written into the brief | Every step sends the whole chat again. In one of our games, three quarters of the builders' cost came from steps that already carried more than 400,000 tokens. We now hand over at about 350,000; that this saves about 40 % is reckoned, not measured |
+| A **stop at a token number**, written into the brief | Every step sends the whole chat again. In one of our games, three quarters of the builders' cost came from steps that already carried more than 400,000 tokens. With a stop at 200,000 a step cost about a third ([savings.md](savings.md)) |
+| **Files and lines in the brief**, and "build after 40,000 tokens at the latest" | With a stop, a helper that only reads ends with nothing. It happened to us |
 | At the stop: **commit, write a note for the next one, end** | A fresh helper with a note costs less than a tired one that goes on ([memory-and-handoff.md](memory-and-handoff.md)) |
 | A **map** of each area: files, who calls whom, which test, which traps | Written once, it saves every later helper the search |
 | **One test and mending round at the end** | Helpers that each test everything pay for the same tests many times ([quick-and-dirty.md](quick-and-dirty.md)). Saves, money and server rules are tested at once |

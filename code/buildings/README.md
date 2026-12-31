@@ -7,6 +7,7 @@ Houses, shops, nature and one large landmark, drawn triangle by triangle into on
 | `src/Catalogue.luau` | cottage, townhouse, flats, bakery, ice cream stall, book shop, oak, pine, rock, flower bed, fountain, clock tower |
 | `src/Sizes.luau` | Which of the three sizes to show |
 | `src/Grow.luau` | The small show when something is built: squat, spring, settle |
+| `src/Site.luau` | The larger show: posts, planks and dust, then the house comes up out of the ground and its lights go on |
 | `example.client.luau` | All twelve in a row in the starter place |
 | `buildings.spec.luau` | The tests: `lune run tests/run buildings` from `code/` |
 
@@ -20,6 +21,8 @@ Houses, shops, nature and one large landmark, drawn triangle by triangle into on
 
 ## Growing
 `Grow.pose(t)` gives height and width factors. Exchange the old mesh for the new while it squats (`swap`), so the eye sees one thing grow. It is a function of the time alone: to skip it, pass `Grow.LONG`.
+
+For something new on an empty lot there is `Site.play` (about 2 seconds). It asks `alive()` in every frame: a player may take the house away again while it rises. Do not use it for every small thing; what happens often has to be short.
 
 ## Traps
 - **A LocalScript** (the pen works on the device). Everything under "When not to use it" in [shapes](../shapes/README.md) holds here too.

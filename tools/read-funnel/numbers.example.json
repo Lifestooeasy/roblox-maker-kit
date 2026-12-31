@@ -1,0 +1,8 @@
+{
+  "steps": { "joined": 200, "play": 180, "reward": 90, "build": 80, "round2": 70, "day2": 12 },
+  "did": [["joined", 200], ["play", 180], ["reward", 92], ["build", 130], ["round2", 75], ["day2", 14]],
+  "still": [["1", "round", 120], ["1", "home", 40], ["3", "home", 70], ["3", "shop", 20], ["10", "home", 25]],
+  "until": [["play", "0-1", 170], ["play", "1-2", 10], ["build", "1-2", 40], ["build", "2-3", 50], ["build", "5-10", 40]],
+  "last": [["reward", 95], ["home", 60], ["shop", 30]],
+  "stuck": [["shop", "Buy", 31], ["home", "Upgrade", 6]]
+}

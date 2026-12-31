@@ -13,8 +13,9 @@ work() { # kind, path
 	example) lune run "$2" ;;
 	play) cd "$2" && lune run test ;;
 	build) rojo build "$2" -o "build/$(echo "$2" | tr '/' '-').rbxl" ;;
-	demo) # scripts that put bricks together: the type checker finds the modules through the places they have in the game
-		cd "$2" && mkdir -p build && rojo sourcemap demo.project.json -o build/sourcemap.json && luau-lsp analyze --definitions="../$TYPES" --sourcemap=build/sourcemap.json demo ;;
+	demo | example-place) # scripts that put bricks together: the type checker finds the modules through the places they have in the game
+		name=${1%-place}
+		cd "$2" && mkdir -p build && rojo sourcemap "$name.project.json" -o build/sourcemap.json && luau-lsp analyze --definitions="../$TYPES" --sourcemap=build/sourcemap.json "$name" ;;
 	types)
 		if [ -f "$2/default.project.json" ]; then # it asks for its modules through the places they have in the game
 			cd "$2" && mkdir -p build && rojo sourcemap -o build/sourcemap.json && luau-lsp analyze --definitions="../$TYPES" --sourcemap=build/sourcemap.json src
@@ -27,10 +28,10 @@ work() { # kind, path
 if [ "$1" = --one ]; then # one check: this is how the script calls itself
 	log=$LOGS/$(echo "$2-$3" | tr '/' '-').log
 	if (work "$2" "$3") > "$log" 2>&1; then
-		printf 'ok    %-8s %-36s %s\n' "$2" "$3" "$(grep -Eo '[0-9]+ passed' "$log" | tail -1)"
+		printf 'ok    %-13s %-36s %s\n' "$2" "$3" "$(grep -Eo '[0-9]+ passed' "$log" | tail -1)"
 		exit 0
 	fi
-	printf 'FAIL  %-8s %-36s see %s\n' "$2" "$3" "$log"
+	printf 'FAIL  %-13s %-36s see %s\n' "$2" "$3" "$log"
 	exit 1
 fi
 
@@ -47,6 +48,7 @@ list() {
 	for f in */test.luau; do echo "play ${f%/test.luau}"; done
 	for f in */src; do echo "types ${f%/src}"; done
 	for f in */demo; do echo "demo ${f%/demo}"; done
+	for f in */example.project.json; do echo "example-place ${f%/*}"; done
 	for f in */*.project.json; do echo "build $f"; done
 }
 all=$(list | grep -F -- "${1:-}")

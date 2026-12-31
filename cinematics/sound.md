@@ -64,6 +64,22 @@ For a sound that comes from a place in the world, wire to an `AudioEmitter` inst
 - Give the player a mute switch for music and for effects.
 - The game must work with sound off.
 
+## Not again and again
+
+Sounds are added one by one, and each is nice alone. Together they become noise: steps of a companion, cars, bubbles, a tick for every coin. A test player had to tell us before we noticed.
+
+Count first: put a counter where all sounds are played and list name and times per minute, for a newcomer's first 5 minutes and for a full world in which you do nothing.
+
+| Rule (our own targets) | Value |
+|---|---|
+| Sounds the player did not cause | at most about 6 a minute, all together |
+| The same sound | at most twice in 10 seconds |
+| What walks, drives or idles | silent, or now and then and only close by |
+| Bars and counters | one tick at the end, not one per step |
+| Far things | silent |
+
+What the player does keeps its sound, a little softer when repeated. Big moments stay as loud as they are. The easiest way is one function for all sounds, with a rest per name.
+
 ## Traps
 
 - An id that plays for you but not for others. Audio has its own permissions: test in the published game with an account that does not own the game.

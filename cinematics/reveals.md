@@ -8,7 +8,7 @@ An opening is a tiny story: waiting, a hint, the answer. Make the common ones qu
 2. These come **before the name**. The player should feel "this is a big one" before reading what it is.
 3. Common is over at once. Players open commons hundreds of times.
 4. A tap speeds it up. A first-time Legendary or better may ignore the tap (our design choice).
-5. Show big odds as **"1 in N"** (we start at about 1 in 50).
+5. For anything that can be paid for, also with a currency that Robux can buy: before buying, show the **percent**, all adding up to 100 % ([Roblox's rule](https://create.roblox.com/docs/production/monetization/paid-random-items)). "1 in N" may stand beside it (we add it from about 1 in 50), never in its place.
 6. Tell the whole server only about rare things. If everything is announced, nothing is.
 7. Opening several: run the small ones as a quick row, give the best one its own show, and show the best last.
 
@@ -39,16 +39,23 @@ Sol's RNG gives each high tier its own sign, such as a star shape, a screen flas
 
 - **Decide the prize on the server first, and save it.** The animation only shows it. If the player leaves mid-show, they still have it.
 - **No fake near misses.** In a rolling row, pick the neighbours with the real odds too. Do not place a Mythic next to the stop just to tease.
-- **Paid random items need the real numbers shown before buying**, also when the player buys with coins that were bought with Robux. Boosted luck must change the numbers shown. Read the current text: [paid random items](https://create.roblox.com/docs/production/monetization/paid-random-items).
+- **Paid random items need the real numbers shown before buying**, as percent adding up to 100 %, also when the player buys with coins that were bought with Robux. Boosted luck must change the numbers shown. Read the current text: [paid random items](https://create.roblox.com/docs/production/monetization/paid-random-items).
 - Some players may not use paid random items at all. Ask [`PolicyService`](https://create.roblox.com/docs/reference/engine/classes/PolicyService) on the server (`GetPolicyInfoForPlayerAsync`, inside `pcall`) and block them when `ArePaidRandomItemsRestricted` is true. If the call fails, treat the player as restricted.
 
-"1 in N" for one item, when all items of a rarity share its chance:
+The text for one item, when all items of a rarity share its chance. The percent is always there; "1 in N" joins it for rare things:
 
 ```lua
-local function oneIn(rarityPercent: number, itemsInRarity: number): number
-	return math.floor(100 / rarityPercent * itemsInRarity + 0.5)
+local function chanceText(rarityPercent: number, itemsInRarity: number): string
+	local percent = rarityPercent / itemsInRarity
+	local text = string.format("%.5g%%", percent) -- "0.25%"
+	if percent <= 2 then
+		text ..= ` (1 in {math.floor(100 / percent + 0.5)})`
+	end
+	return text
 end
 ```
+
+If a number is rounded, say on the page that the shown chances are rounded.
 
 ## Traps
 

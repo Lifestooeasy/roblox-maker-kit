@@ -2,6 +2,7 @@ local T = require("../tests/harness")
 local Grid = require("./src/Grid")
 local Hold = require("./src/Hold")
 local Undo = require("./src/Undo")
+local Walls = require("./src/Walls")
 local it, ok, eq, near = T.it, T.ok, T.eq, T.near
 
 local function states(cells: { any }): { [string]: number }
@@ -87,6 +88,100 @@ it("undo takes the last step first, and not without end", function()
 	end
 	eq(#done, Undo.MOST)
 	eq(done[1], Undo.MOST + 5)
+end)
+
+-- one house of 8 x 6 at 0, 0; its front is -Z
+local ONE = { { x = 0, z = 0, turn = 0, wide = 8, deep = 6 } }
+it("near a wall it clicks to it, fronts in line, and turns flat; far away it does not", function()
+	local s = Walls.click(ONE, 9, -1.5, 0.2, 6, 4) :: any
+	near(s.x, 7, 1e-6) -- wall to wall: 4 + 3
+	near(s.z, -1, 1e-6) -- both fronts at -3
+	near(s.turn, 0, 1e-6)
+	eq(Walls.click(ONE, 14, 0, 0, 6, 4), nil)
+	local lines = Walls.shared(ONE, s.x, s.z, s.turn, 6, 4)
+	eq(#lines, 1)
+	near(lines[1].x, 4, 1e-6)
+	near(lines[1].long, 4, 1e-6)
+	eq(#Walls.shared(ONE, 7.5, -1, 0, 6, 4), 0) -- half a stud off is not wall to wall
+	-- a quarter turned: its long side lies along the wall
+	near((Walls.click(ONE, 7, -1, math.pi / 2, 6, 4) :: any).x, 6, 1e-6)
+end)
+it("it never clicks into another house, and finds the corner between two", function()
+	local two = { ONE[1], { x = 9, z = 8, turn = 0, wide = 10, deep = 6 } } -- the second one stands behind on the right
+	local s = Walls.click(two, 8, 2.4, 0, 6, 4) :: any
+	near(s.x, 7, 1e-6)
+	near(s.z, 3, 1e-6) -- its back at 5, where the second one begins
+	eq(#Walls.shared(two, s.x, s.z, s.turn, 6, 4), 2)
+	local state = 7
+	local function draw(from: number, to: number): number
+		state = state * 48271 % 2147483647
+		return from + (to - from) * state / 2147483647
+	end
+	local clicked = 0
+	for _ = 1, 3000 do -- anywhere, any way round, beside three houses of which one stands askew
+		local town = { ONE[1], two[2], { x = -9, z = 6, turn = 0.6, wide = 7, deep = 5 } }
+		local wide, deep = draw(3, 10), draw(3, 10)
+		local at = Walls.click(town, draw(-20, 20), draw(-20, 20), draw(0, 7), wide, deep)
+		if at then
+			clicked += 1
+			ok(#Walls.shared(town, at.x, at.z, at.turn, wide, deep) > 0, "it touches a wall")
+			for _, b in town do
+				eq(Walls.hits({ x = at.x, z = at.z, turn = at.turn, wide = wide, deep = deep }, b), false)
+			end
+		end
+	end
+	ok(clicked > 500, `only {clicked}`)
+end)
+it("your own rules hold: what they forbid is not offered", function()
+	local s = Walls.click(ONE, 7, 0, 0, 6, 4, nil, function(_, z)
+		return z >= 0
+	end) :: any
+	ok(s.z >= 0)
+end)
+it("a shaky hand does not make it tremble", function()
+	-- the hand rests at one spot and shakes by up to 0.5 studs, 60 times a second, for 5 seconds: how often does the house move?
+	local function moves(x: number, z: number, remember: boolean): number
+		local state, last, had, n = 11, nil :: any, nil :: any, 0
+		local function shake(): number
+			state = state * 48271 % 2147483647
+			return state / 2147483647 - 0.5
+		end
+		for i = 1, 300 do
+			local s = Walls.click(ONE, x + shake(), z + shake(), 0, 6, 4, if remember then last else nil)
+			if i > 1 and (s == nil) ~= (had == nil) or (s and had and (math.abs(s.x - had.x) > 1e-6 or math.abs(s.z - had.z) > 1e-6)) then
+				n += 1
+			end
+			last, had = s, s
+		end
+		return n
+	end
+	-- on the edge of the reach; between front in line and back in line; around the corner of the house
+	for _, spot in { { 11, -1 }, { 8, 0.25 }, { 4, -3 }, { 10.8, 1 } } do
+		local with, without = moves(spot[1], spot[2], true), moves(spot[1], spot[2], false)
+		ok(with <= 2, `at {spot[1]}, {spot[2]} it moves {with} times`)
+		ok(without >= 10, `the test is no good at {spot[1]}, {spot[2]}: without the memory it moves only {without} times`)
+	end
+end)
+it("a hand that goes on pulls it off the wall, and along it", function()
+	local last = nil :: any
+	local seen = {}
+	for x = 7, 14, 0.1 do
+		last = Walls.click(ONE, x, -1, 0, 6, 4, last)
+		table.insert(seen, last ~= nil)
+	end
+	ok(seen[1])
+	eq(seen[#seen], false)
+	local long, at, stops = { { x = 0, z = 0, turn = 0, wide = 8, deep = 40 } }, nil :: any, {}
+	for z = -10, 10, 0.1 do
+		at = Walls.click(long, 7, z, 0, 6, 4, at)
+		ok(at and math.abs(at.z - z) <= Walls.STEP + Walls.STAY, "it stays behind the hand")
+		stops[at.z] = true
+	end
+	local n = 0
+	for _ in stops do
+		n += 1
+	end
+	ok(n >= 8 and n <= 21, `{n} stops`)
 end)
 
 return T.finish

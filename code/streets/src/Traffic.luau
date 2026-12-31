@@ -39,8 +39,8 @@ local function choose(t: Traffic, seg: number, way: number): number
 	return if #open > 0 then open[draw(t, #open)] else seg
 end
 
-local function cut(t: Traffic): number
-	return t.net.wide * 0.6 -- studs before and after a node that the curve takes
+local function cut(t: Traffic, node: number): number
+	return t.net.nodes[node].cut -- studs before and after a node that the curve takes
 end
 
 function Traffic.new(net: Net.Net, o: { cars: number?, seed: number?, blocked: ((number, number) -> boolean)? }?): Traffic
@@ -49,7 +49,7 @@ function Traffic.new(net: Net.Net, o: { cars: number?, seed: number?, blocked: (
 	-- spread them out: one place every GAP * 2 studs, as many as there is room for
 	local room = {}
 	for i, s in net.segments do
-		for far = cut(t) + 1, s.long - cut(t) - 1, Traffic.GAP * 2 do
+		for far = cut(t, s.a) + 1, s.long - cut(t, s.b) - 1, Traffic.GAP * 2 do
 			table.insert(room, { i, far })
 		end
 	end
@@ -78,8 +78,8 @@ end
 
 -- In a node: a curve from the end of one lane to the start of the next. k: 0 to 1.
 local function curve(t: Traffic, seg: number, way: number, next: number, k: number): (number, number, number)
-	local c = cut(t)
 	local to = ends(t, seg, way)
+	local c = cut(t, to)
 	local ax, az, ux, uz = lane(t, seg, way, t.net.segments[seg].long - c)
 	local bx, bz, vx, vz = lane(t, next, wayFrom(t, next, to), c)
 	-- the bend point: where the two lanes would meet; straight on or back, the middle
@@ -98,11 +98,13 @@ local function curve(t: Traffic, seg: number, way: number, next: number, k: numb
 end
 
 function Traffic.at(t: Traffic, car: Car): (number, number, number)
-	local c = cut(t)
-	local left = t.net.segments[car.seg].long - car.far
+	local to, from = ends(t, car.seg, car.way)
+	local left, c = t.net.segments[car.seg].long - car.far, cut(t, to)
 	if left < c then
 		return curve(t, car.seg, car.way, car.next, (c - left) / (2 * c))
-	elseif car.far < c and car.from then
+	end
+	c = cut(t, from)
+	if car.far < c and car.from then
 		return curve(t, car.from, car.fromWay :: number, car.seg, 0.5 + car.far / (2 * c))
 	end
 	local x, z, ux, uz = lane(t, car.seg, car.way, car.far)
@@ -115,9 +117,10 @@ end
 
 -- Is there room behind the node on the way out? Without this, queues bite each other's tails and the whole town stands.
 local function room(t: Traffic, car: Car): boolean
-	local way = wayFrom(t, car.next, (ends(t, car.seg, car.way)))
+	local to = ends(t, car.seg, car.way)
+	local way = wayFrom(t, car.next, to)
 	for _, other in t.cars do
-		if other ~= car and other.seg == car.next and other.way == way and other.far < cut(t) + Traffic.GAP + 3 then
+		if other ~= car and other.seg == car.next and other.way == way and other.far < cut(t, to) + Traffic.GAP + 3 then
 			return false
 		end
 	end
@@ -130,7 +133,7 @@ local function clear(t: Traffic, car: Car): boolean
 	local fx, fz = -math.sin(yaw), -math.cos(yaw)
 	for _, other in t.cars do
 		-- whoever waits at the line of a node that is mine right now is not in my way, however close my curve passes
-		local waits = car.held ~= nil and other.seg ~= car.seg and (ends(t, other.seg, other.way)) == car.held and t.net.segments[other.seg].long - other.far >= cut(t)
+		local waits = car.held ~= nil and other.seg ~= car.seg and (ends(t, other.seg, other.way)) == car.held and t.net.segments[other.seg].long - other.far >= cut(t, car.held :: number)
 		if other ~= car and not waits then
 			local ox, oz = Traffic.at(t, other)
 			local ahead = (ox - x) * fx + (oz - z) * fz
@@ -145,10 +148,10 @@ end
 
 function Traffic.step(t: Traffic, dt: number)
 	dt = math.min(dt, 0.1)
-	local c = cut(t)
 	for _, car in t.cars do
 		local s = t.net.segments[car.seg]
-		local to = ends(t, car.seg, car.way)
+		local to, from = ends(t, car.seg, car.way)
+		local c = cut(t, to)
 		local left = s.long - car.far
 		local stop = math.huge -- studs until it must stand
 		if busy(t, to) and t.owner[to] ~= car then
@@ -163,7 +166,7 @@ function Traffic.step(t: Traffic, dt: number)
 		car.speed += math.clamp(goal - car.speed, -Traffic.BRAKE * dt, Traffic.PULL * dt)
 		car.far += math.min(car.speed * dt, stop)
 		-- out of a node that it held: give it back
-		if car.held and car.held ~= to and car.far > c then
+		if car.held and car.held ~= to and car.far > cut(t, from) then
 			t.owner[car.held], car.held = nil, nil
 		end
 		if car.far >= s.long then

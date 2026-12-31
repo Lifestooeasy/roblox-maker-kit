@@ -1,12 +1,13 @@
 --!strict
 -- example.client.luau: build on a small plot with a street. A LocalScript in StarterPlayerScripts of the starter place; `src` lies beside it under the name "Placing".
--- Pull a house from where it stands: the cells under it are green, red or pale. Let go on green. T (or the button) turns, again stops. Z takes back.
+-- Pull a house from where it stands: the cells under it are green, red or pale. Near another house it clicks wall to wall, and the shared wall lights up. Let go on green. T (or the button) turns, again stops. Z takes back.
 -- Pull the ground: the camera moves. Right mouse: round and up. Wheel: nearer. Q and E: round.
 local RunService, UserInputService = game:GetService("RunService"), game:GetService("UserInputService")
 local Grid = require("./Placing/Grid")
 local Hold = require("./Placing/Hold")
 local Undo = require("./Placing/Undo")
 local Orbit = require("./Placing/Orbit")
+local Walls = require("./Placing/Walls")
 
 local CELL = 2
 local grid, undo, orbit = Grid.new(CELL, 30, 30), Undo.new(), Orbit.new()
@@ -54,6 +55,22 @@ local function show(cells: { any })
 	end
 end
 
+local lights: { Part } = {} -- one for each wall the house in the hand shares
+local function light(walls: { Walls.Line })
+	for i = #lights + 1, #walls do
+		local bar = part(Vector3.one, CFrame.identity, Color3.fromRGB(255, 235, 120))
+		bar.CanCollide, bar.CanQuery, bar.Material = false, false, Enum.Material.Neon
+		lights[i] = bar
+	end
+	for i, bar in lights do
+		local wall = walls[i]
+		bar.Transparency = if wall then 0 else 1
+		if wall then
+			bar.Size, bar.CFrame = Vector3.new(0.3, 0.3, wall.long), CFrame.new(wall.x, 6.8, wall.z) * CFrame.Angles(0, wall.turn, 0)
+		end
+	end
+end
+
 local function ray(x: number, y: number): Ray
 	return workspace.CurrentCamera:ScreenPointToRay(x, y)
 end
@@ -67,7 +84,8 @@ local held: House? = nil
 local hold: Hold.Hold? = nil
 local pointer: InputObject? = nil
 local last = Vector2.zero
-local snapped: { number }? = nil -- where it would stand: beside the street, or where the hand is
+local snapped: { number }? = nil -- where it would stand: at a wall, beside the street, or where the hand is
+local spot: Walls.Spot? = nil -- the wall it clicks to now
 
 local function frame(dt: number)
 	local h, state = held, hold
@@ -76,12 +94,24 @@ local function frame(dt: number)
 	end
 	Hold.step(state, dt)
 	local x, z, turn = state.x, state.z, state.turn
-	if not state.whirl then
+	local others: { Walls.Piece } = {}
+	for _, other in houses do
+		if other ~= h then
+			table.insert(others, other :: any)
+		end
+	end
+	spot = if state.whirl then nil else Walls.click(others, x, z, turn, h.wide, h.deep, spot, function(sx, sz, st)
+		return select(2, Grid.under(grid, sx, sz, st, h.wide, h.deep, h.id)) -- not in the street, nor off the land
+	end)
+	if spot then
+		x, z, turn = spot.x, spot.z, spot.turn
+	elseif not state.whirl then
 		local sx, sz, st = Hold.along(x, z, h.deep, streets, 3)
 		if sx and sz and st then
 			x, z, turn = sx, sz, st
 		end
 	end
+	light(if spot then Walls.shared(others, x, z, turn, h.wide, h.deep) else {})
 	snapped = { x, z, turn }
 	stand(h, x, z, turn, 1.5)
 	show((Grid.under(grid, x, z, turn, h.wide, h.deep, h.id)))
@@ -89,8 +119,9 @@ end
 
 local function drop()
 	local h, at = held, snapped
-	held, hold, snapped = nil, nil, nil
+	held, hold, snapped, spot = nil, nil, nil, nil
 	show({})
+	light({})
 	if not h then
 		return
 	end
@@ -135,7 +166,7 @@ UserInputService.InputBegan:Connect(function(input, used)
 		end
 	end
 end)
-UserInputService.InputChanged:Connect(function(input)
+UserInputService.InputChanged:Connect(function(input: InputObject)
 	local moved = Vector2.new(input.Position.X, input.Position.Y)
 	if input.UserInputType == Enum.UserInputType.MouseWheel then
 		Orbit.zoom(orbit, 0.9 ^ input.Position.Z)
@@ -151,7 +182,7 @@ UserInputService.InputChanged:Connect(function(input)
 		last = moved
 	end
 end)
-UserInputService.InputEnded:Connect(function(input)
+UserInputService.InputEnded:Connect(function(input: InputObject)
 	if pointer and input.UserInputType == pointer.UserInputType and (input == pointer or input.UserInputType == Enum.UserInputType.MouseButton1) then
 		pointer = nil
 		drop()

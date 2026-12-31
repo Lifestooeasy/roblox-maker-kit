@@ -25,3 +25,18 @@ Pick **one**. Each folder has two pictures, `look.md` (colours, letters, shapes,
 3. That gives colours, letters and corners. Shapes such as stamps or stitches are your own work; Pow! and Neon Night are ready in [built/](built/README.md).
 
 Which game suits which look is our judgement, not a measurement. The pictures are drawings made in a browser, with the [icons](../../icons/README.md) of this kit.
+
+## Make your own, and keep all of them
+1. Take real screens of your game: main view, one card, one list, one shop page. Draw every look over **the same** screens; else you compare layouts, not looks.
+2. Ten looks, two screens each. Then five screens for the best three.
+3. Icons are a layer of their own, so any look can be tried with any icons.
+4. Write each down as a recipe: idea in one line, colours, letters, corners, edge, shadow, what not to do. A look without a recipe cannot be repeated.
+5. **Keep the ones you did not take.** Each is a start for the next game, and costs nothing any more.
+
+The same goes for maps. Three ways to show a world of islands, each good for something else:
+
+| Map | How | Good for |
+|---|---|---|
+| All from above | one picture, signs with lines, drag and zoom | many places, quick travel |
+| Two pictures side by side | the shared place and one's own | two homes, few places |
+| No page at all | the camera flies up, the signs stand in the world | small worlds, a sense of place |

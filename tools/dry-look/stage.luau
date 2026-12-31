@@ -164,7 +164,9 @@ function Stage.open(file: string, scene: string?, deviceName: string?): any
 				table.insert(guis, gui)
 			end
 		end
-		return layout(guis, device)
+		local items
+		items, play.objects = layout(guis, device) -- objects: what each item was made from
+		return items
 	end
 	function play.step(seconds: number)
 		world.step(seconds)

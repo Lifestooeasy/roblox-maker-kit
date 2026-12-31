@@ -1,6 +1,6 @@
 -- layout.luau: where everything on a screen lies, without Studio. Reads the ScreenGuis of a stand-in world and returns a flat list of boxes
 -- in the order they are drawn. Used by the pictures (look.luau) and by ../screen-faults.
---   local items = layout(guis, { w = 844, h = 390, safe = { left = 47, top = 0, right = 47, bottom = 21 } })
+--   local items, objects = layout(guis, { w = 844, h = 390, safe = { left = 47, top = 0, right = 47, bottom = 21 } })      objects[i] is what items[i] was made from
 -- It knows: UDim2, AnchorPoint, UIScale, UIPadding, UIListLayout, UIGridLayout, AutomaticSize, UISizeConstraint, UIAspectRatioConstraint,
 -- UITextSizeConstraint, ClipsDescendants, ZIndex. It does NOT know: Rotation, UIFlexItem, list wrapping, rich text. Letter widths are estimates.
 local Letters = require("../../code/ui-kit/src/Letters")
@@ -283,11 +283,12 @@ local function describe(o: any, x: number, y: number, w: number, h: number, s: n
 	return item
 end
 
-local function walk(items: { any }, o: any, x: number, y: number, w: number, h: number, s: number, clip: any, path: string, parent: number)
+local function walk(items: { any }, objects: { any }, o: any, x: number, y: number, w: number, h: number, s: number, clip: any, path: string, parent: number)
 	local item = describe(o, x, y, w, h, s)
 	item.path, item.clip, item.parent = path, clip, parent
 	table.insert(items, item)
 	local me = #items
+	objects[me] = o
 	local inside = clip
 	if o.ClipsDescendants or o:IsA("ScrollingFrame") then
 		local cx, cy = math.max(x, clip.x), math.max(y, clip.y)
@@ -311,11 +312,11 @@ local function walk(items: { any }, o: any, x: number, y: number, w: number, h: 
 		return if za == zc then a.n < c.n else za < zc
 	end)
 	for _, one in kids do
-		walk(items, one[1], one[2], one[3], one[4], one[5], one[6], inside, `{path}.{name(one[1])}`, me)
+		walk(items, objects, one[1], one[2], one[3], one[4], one[5], one[6], inside, `{path}.{name(one[1])}`, me)
 	end
 end
 
-return function(guis: { any }, device: any): { any }
+return function(guis: { any }, device: any): ({ any }, { any })
 	local list = {}
 	for i, g in guis do
 		local there, keep = pcall(function()
@@ -329,7 +330,7 @@ return function(guis: { any }, device: any): { any }
 		local x, y = a.g.DisplayOrder, b.g.DisplayOrder
 		return if x == y then a.i < b.i else x < y
 	end)
-	local items = {}
+	local items, objects = {}, {}
 	local safe = device.safe or { left = 0, top = 0, right = 0, bottom = 0 }
 	for _, one in list do
 		local g = one.g
@@ -343,8 +344,8 @@ return function(guis: { any }, device: any): { any }
 		end)
 		local all = { x = 0, y = 0, w = device.w, h = device.h }
 		for _, k in kids do
-			walk(items, k[1], k[2], k[3], k[4], k[5], k[6], all, `{g.Name}.{k[1].Name}`, 0)
+			walk(items, objects, k[1], k[2], k[3], k[4], k[5], k[6], all, `{g.Name}.{k[1].Name}`, 0)
 		end
 	end
-	return items
+	return items, objects
 end

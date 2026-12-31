@@ -1,5 +1,5 @@
 --!strict
--- example.client.luau: a small town of streets with crosswalks, lamps and cars that give way. A LocalScript in StarterPlayerScripts of the starter place;
+-- example.client.luau: a small town of streets with round corners, crosswalks, lamps and cars that give way. A LocalScript in StarterPlayerScripts of the starter place;
 -- `src` lies beside it under the name "Streets". The cars stop for you.
 local Players, RunService = game:GetService("Players"), game:GetService("RunService")
 local Net = require("./Streets/Net")
@@ -11,15 +11,27 @@ local function part(size: Vector3, at: CFrame, colour: Color3): Part
 	return p
 end
 
-local net = Net.new({ { { -60, 0 }, { 60, 0 }, { 60, 60 }, { -60, 60 }, { -60, 0 } }, { { 0, 0 }, { 0, 60 } }, { { -60, 30 }, { 60, 30 } } }, { wide = 10 })
+local net = Net.new({ { { -60, 0 }, { 60, 0 }, { 60, 60 }, { -60, 60 }, { -60, 0 } }, { { 0, 0 }, { 0, 60 } }, { { -60, 30 }, { 60, 30 } } }, { wide = 10, round = 20 })
+-- a ring of five streets instead: Net.new({ Net.ring(5, 80) }, { wide = 10, round = 30 })
 local dark, white = Color3.fromRGB(80, 80, 90), Color3.fromRGB(240, 240, 240)
 for i, s in net.segments do
 	local a = net.nodes[s.a]
-	local middle = Vector3.new(a.x + s.ux * s.long / 2, 0.05, a.z + s.uz * s.long / 2)
-	part(Vector3.new(net.wide, 0.1, s.long), CFrame.lookAlong(middle, Vector3.new(s.ux, 0, s.uz)), dark).Name = `Street{i}`
+	local first, last = Net.length(net, i)
+	local far = (first + last) / 2
+	local middle = Vector3.new(a.x + s.ux * far, 0.05, a.z + s.uz * far)
+	part(Vector3.new(net.wide, 0.1, last - first), CFrame.lookAlong(middle, Vector3.new(s.ux, 0, s.uz)), dark).Name = `Street{i}`
 end
-for _, n in net.nodes do
-	part(Vector3.new(net.wide, 0.12, net.wide), CFrame.new(n.x, 0.06, n.z), dark) -- crossings and bends; a hair above the streets
+for i, n in net.nodes do
+	local bend = Net.bend(net, i, 2)
+	if bend then
+		for k = 2, #bend do -- short pieces, a little longer than the step so that no wedge is open on the outside; every second one a hair higher
+			local a, b = bend[k - 1], bend[k]
+			local from, to = Vector3.new(a.x, 0.05 + k % 2 * 0.01, a.z), Vector3.new(b.x, 0.05 + k % 2 * 0.01, b.z)
+			part(Vector3.new(net.wide, 0.1, (to - from).Magnitude * 1.5), CFrame.lookAt((from + to) / 2, to), dark).Name = `Bend{i}`
+		end
+	else
+		part(Vector3.new(net.wide, 0.12, net.wide), CFrame.new(n.x, 0.06, n.z), dark) -- crossings; a hair above the streets
+	end
 end
 for _, w in Net.walks(net) do
 	for across = -3, 3, 2 do

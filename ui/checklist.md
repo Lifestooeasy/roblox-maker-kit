@@ -66,6 +66,8 @@ Before you trust "0 problems", make one tiny button on purpose and see that it i
 - [ ] Open each pop-up while another is open
 - [ ] Close each one with its X and with Back, then open it again: no old text, timers or double buttons
 - [ ] Tap every button twice, fast
+- [ ] Tap buttons with a thumb on the stick ([more faults like this](buttons-that-answer.md))
+- [ ] Do what the guide does **not** say
 - [ ] Respawn with a menu open
 - [ ] Play as a brand new player **and** as one with a full save
 

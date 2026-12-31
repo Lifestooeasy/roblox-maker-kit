@@ -80,4 +80,79 @@ it("a car stops for somebody on the road and drives on afterwards", function()
 	ok(traffic.cars[1].speed > 5)
 end)
 
+it("streets join into a ring: every corner is a round bend without a kink", function()
+	local net = Net.new({ Net.ring(5, 130) }, { wide = 14, round = 40 })
+	eq(#net.nodes, 5)
+	eq(#net.segments, 5)
+	eq(degrees(net)[2], 5)
+	for i, n in net.nodes do
+		near(n.cut, 40, 1e-6)
+		local points = Net.bend(net, i, 3) :: any
+		for k = 2, #points do
+			local a, b = points[k - 1], points[k]
+			ok(a.ux * b.ux + a.uz * b.uz > math.cos(math.rad(8)), "a kink")
+			ok(math.sqrt((b.x - a.x) ^ 2 + (b.z - a.z) ^ 2) < 3.1, "a hole")
+		end
+		-- it begins and ends where the straight part of a street does
+		for _, p in { points[1], points[#points] } do
+			local least = math.huge
+			for j, s in net.segments do
+				local a, first, last = net.nodes[s.a], Net.length(net, j)
+				for _, far in { first, last } do
+					least = math.min(least, math.sqrt((a.x + s.ux * far - p.x) ^ 2 + (a.z + s.uz * far - p.z) ^ 2))
+				end
+			end
+			near(least, 0, 1e-6)
+		end
+	end
+	for _, s in net.segments do
+		local a, b = net.nodes[s.a], net.nodes[s.b]
+		near(math.sqrt(((a.x + b.x) / 2) ^ 2 + ((a.z + b.z) / 2) ^ 2), 130, 1e-6) -- `out` is to the middle of a side
+	end
+	eq(Net.bend(Net.new(CROSS, { round = 40 }), 1), nil) -- a crossing is not a bend
+	local small = Net.new({ Net.ring(4, 20) }, { wide = 10, round = 40 })
+	for _, n in small.nodes do
+		ok(n.cut <= 20, "two bends share one street")
+	end
+end)
+it("cars go round the ring in their lane, on the road, without a jerk", function()
+	local net = Net.new({ Net.ring(5, 90) }, { wide = 12, round = 36 })
+	local middle = {}
+	for i, s in net.segments do
+		local a, first, last = net.nodes[s.a], Net.length(net, i)
+		for far = first, last do
+			table.insert(middle, { a.x + s.ux * far, a.z + s.uz * far })
+		end
+	end
+	for i in net.nodes do
+		for _, p in Net.bend(net, i, 1) :: any do
+			table.insert(middle, { p.x, p.z })
+		end
+	end
+	local traffic = Traffic.new(net, { cars = 6 })
+	eq(#traffic.cars, 6)
+	local last, driven = {}, 0
+	for step = 1, 60 * 60 do
+		Traffic.step(traffic, 1 / 60)
+		for i, car in traffic.cars do
+			local x, z, yaw = Traffic.at(traffic, car)
+			local had = last[i]
+			if had then
+				ok(math.sqrt((x - had[1]) ^ 2 + (z - had[2]) ^ 2) < 0.6, "a jump")
+				ok(math.abs((yaw - had[3] + math.pi) % (2 * math.pi) - math.pi) < math.rad(2), "a jerk")
+				driven += if i == 1 then math.sqrt((x - had[1]) ^ 2 + (z - had[2]) ^ 2) else 0
+			end
+			last[i] = { x, z, yaw }
+			if step % 20 == 0 then
+				local least = math.huge
+				for _, p in middle do
+					least = math.min(least, (p[1] - x) ^ 2 + (p[2] - z) ^ 2)
+				end
+				near(math.sqrt(least), net.wide / 4, 0.8)
+			end
+		end
+	end
+	ok(driven > 600, `only {driven} studs`) -- once round and more
+end)
+
 return T.finish
